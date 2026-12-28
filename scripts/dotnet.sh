@@ -26,10 +26,15 @@ name="reversi-dotnet-$$-${RANDOM:-0}"
 cleanup() {
   docker kill "$name" >/dev/null 2>&1 || true
 }
-trap cleanup INT TERM
+interrupted=0
+trap 'interrupted=130; cleanup' INT
+trap 'interrupted=143; cleanup' TERM
 args=(run --rm --init --name "$name" --user "$uid:$gid" -v "$repo:$repo:rw" -v "$cache:/home/dev:rw" -w "$workdir" -e HOME=/home/dev -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e DOTNET_NOLOGO=1 "$image" dotnet)
+docker "${args[@]}" "$@" <&0 &
+docker_pid=$!
 set +e
-docker "${args[@]}" "$@"
+wait "$docker_pid"
 status=$?
 set -e
+if (( interrupted )); then exit "$interrupted"; fi
 exit "$status"

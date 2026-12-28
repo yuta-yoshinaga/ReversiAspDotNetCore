@@ -1,5 +1,12 @@
-# Coverage gate
+---
+name: coverage-gate
+description: Check changed C# executable lines against Cobertura coverage, requiring 80% per file.
+allowed-tools: Read, Grep, Glob, Bash
+argument-hint: "[base-ref]"
+---
 
-Run `scripts/coverage-gate.sh [base-ref]` before landing C# changes. The default base ref is `develop`.
+# Coverage Gate
 
-The gate checks changed executable lines in `ReversiAspDotNetCore/**/*.cs`, excluding `Program.cs` and `Startup.cs`. It includes committed, staged, unstaged, and untracked changes. Each changed line with a Cobertura line entry must have at least 80% covered lines per file. Files without changed executable lines do not need a coverage threshold. The gate skips tests when no in-scope C# files changed.
+Run `bash .claude/skills/coverage-gate/scripts/coverage-gate.sh [base-ref]` (defaults to `develop`). The gate checks changed executable lines in `ReversiAspDotNetCore/**/*.cs`, excluding `Program.cs` and `Startup.cs`. Every changed file needs 80% line coverage. No in-scope changes or no changed executable lines pass without running tests. Missing base or no tracked target files exits 2; test or coverage failures exit 1.
+
+Changed lines include committed, staged, unstaged, and untracked changes relative to the merge base. Coverage comes from `coverage.cobertura.xml` produced by `scripts/test.sh`.
