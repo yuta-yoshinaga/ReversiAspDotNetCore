@@ -17,6 +17,10 @@ cd reversiaspdotnetcore
 [render live](https://reversiaspdotnetcore.onrender.com/)
 [render dev](https://reversiaspdotnetcore-dev.onrender.com/)
 
+### 開発コマンド
+
+開発環境の要件、ビルド・テスト・CI の手順は [CLAUDE.md](CLAUDE.md) を参照してください。主なコマンドは `bash scripts/lint.sh`、`bash scripts/test.sh`、`bash scripts/hooks-test.sh` です。
+
 ## Future Releases
 TensorFlowを使って、AIの更新がしたい。
 

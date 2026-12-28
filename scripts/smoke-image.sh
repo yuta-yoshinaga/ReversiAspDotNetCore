@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 1 ]]; then
+  echo 'usage: smoke-image.sh <image>' >&2
+  exit 2
+fi
+
+image=$1
+container=''
+tmp=$(mktemp -d)
+cleanup() {
+  if [[ -n $container ]]; then
+    docker rm -f "$container" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$tmp"
+}
+fail() {
+  echo "smoke-image: $*" >&2
+  if [[ -n $container ]]; then
+    docker logs "$container" >&2 || true
+  fi
+  exit 1
+}
+trap cleanup EXIT
+
+container=$(docker run -d -p 127.0.0.1::10000 -e PORT=10000 "$image") || fail 'docker run failed'
+published=$(docker port "$container" 10000/tcp) || fail 'could not find published port'
+port=${published##*:}
+url="http://127.0.0.1:$port"
+ready=0
+for ((attempt = 0; attempt < 30; attempt++)); do
+  status=$(curl -sS -o "$tmp/home" -w '%{http_code}' "$url/" 2>/dev/null || true)
+  if [[ $status == 200 ]]; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+[[ $ready == 1 ]] || fail 'server did not return HTTP 200 within 30 seconds'
+if ! python3 -I - "$tmp/home" <<'PY'
+from pathlib import Path
+import sys
+
+if "reversi" not in Path(sys.argv[1]).read_text(errors="replace").lower():
+    raise SystemExit("home page does not contain reversi")
+PY
+then
+  fail 'home page content check failed'
+fi
+
+setting=$(python3 -I -c 'import json,urllib.parse; print(urllib.parse.quote(json.dumps({"mMode":1,"mPlayer":1}), safe=""))')
+status=$(curl -sS -o "$tmp/setting" -w '%{http_code}' -c "$tmp/cookies" "$url/Reversi/setSetting/?func=setSetting&para=$setting") || fail 'setting request failed'
+[[ $status == 200 ]] || fail "setting returned HTTP $status"
+if ! python3 -I - "$tmp/setting" <<'PY'
+import json
+import sys
+
+if json.load(open(sys.argv[1], encoding="utf-8")).get("auth") != "[SUCCESS]":
+    raise SystemExit("setting response was not successful")
+PY
+then
+  fail 'setting response check failed'
+fi
+
+status=$(curl -sS -o "$tmp/play" -w '%{http_code}' -b "$tmp/cookies" -c "$tmp/cookies" "$url/Reversi/reversiPlay/?func=reversiPlay&y=2&x=4") || fail 'move request failed'
+[[ $status == 200 ]] || fail "move returned HTTP $status"
+if ! python3 -I - "$tmp/play" <<'PY'
+import json
+import sys
+
+response = json.load(open(sys.argv[1], encoding="utf-8"))
+if response.get("auth") != "[SUCCESS]":
+    raise SystemExit("move response was not successful")
+draws = [item for item in response.get("callbacks", {}).get("funcs", []) if item.get("func") == "DrawSingle"]
+positions = {(item.get("param1"), item.get("param2"), item.get("param3")) for item in draws}
+for position in (("2", "4", "1"), ("3", "4", "1")):
+    if position not in positions:
+        raise SystemExit(f"missing black DrawSingle at {position[:2]}")
+PY
+then
+  fail 'move response check failed'
+fi
+echo 'smoke-image: ok'
