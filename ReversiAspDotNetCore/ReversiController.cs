@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -43,35 +44,37 @@ namespace ReversiAspDotNetCore
             return rvPlay;
         }
 
-        public string getResJson(ReversiPlay rvPlay)
+        public async Task<string> getResJson(ReversiPlay rvPlay)
         {
             ResJson resJson = new ResJson();
             resJson.auth = "[SUCCESS]";
             resJson.callbacks = rvPlay.mCallbacks;
             HttpContext.Session.Set<ReversiPlay>(SessionKey, rvPlay);
+            // 応答の後に保存されると、すぐ次の要求が古い盤面を読むため、先に確定する
+            await HttpContext.Session.CommitAsync();
             return Newtonsoft.Json.JsonConvert.SerializeObject(resJson);
         }
 
-        public IActionResult setSetting([FromQuery(Name = "func")] string func, [FromQuery(Name = "para")] string para)
+        public async Task<IActionResult> setSetting([FromQuery(Name = "func")] string func, [FromQuery(Name = "para")] string para)
         {
             ReversiPlay rvPlay = this.getReversiPlay();
             rvPlay.mSetting = JsonConvert.DeserializeObject<ReversiSetting>(para);
             rvPlay.reset();
-            return Content(this.getResJson(rvPlay), "application/json");
+            return Content(await this.getResJson(rvPlay), "application/json");
         }
 
-        public IActionResult reset([FromQuery(Name = "func")] string func)
+        public async Task<IActionResult> reset([FromQuery(Name = "func")] string func)
         {
             ReversiPlay rvPlay = this.getReversiPlay();
             rvPlay.reset();
-            return Content(this.getResJson(rvPlay), "application/json");
+            return Content(await this.getResJson(rvPlay), "application/json");
         }
 
-        public IActionResult reversiPlay([FromQuery(Name = "func")] string func, [FromQuery(Name = "y")] int y, [FromQuery(Name = "x")] int x)
+        public async Task<IActionResult> reversiPlay([FromQuery(Name = "func")] string func, [FromQuery(Name = "y")] int y, [FromQuery(Name = "x")] int x)
         {
             ReversiPlay rvPlay = this.getReversiPlay();
             rvPlay.reversiPlay(y,x);
-            return Content(this.getResJson(rvPlay), "application/json");
+            return Content(await this.getResJson(rvPlay), "application/json");
         }
 
         ////////////////////////////////////////////////////////////////////////////////
