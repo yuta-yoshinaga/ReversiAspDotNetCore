@@ -24,18 +24,20 @@ cat >"$TMP/bin/curl" <<'CURL'
 printf 'curl %s\n' "$*" >>"$TRACE"
 output=''
 url=${!#}
+data=''
 while (($#)); do
-  if [[ $1 == -o ]]; then output=$2; shift 2; else shift; fi
+  if [[ $1 == -o ]]; then output=$2; shift 2; elif [[ $1 == --data-urlencode ]]; then data+="$2&"; shift 2; else shift; fi
 done
+if [[ $url != */ && $url != */FrontController ]]; then exit 1; fi
 if [[ $url == */ ]]; then
   printf '<title>Reversi</title>' >"$output"
-elif [[ $url == *setSetting* ]]; then
+elif [[ $data == *func=setSetting* ]]; then
   if [[ ${BAD_RESPONSE:-0} == 1 ]]; then
     printf '{"auth":"[FAIL]"}' >"$output"
   else
     printf '{"auth":"[SUCCESS]"}' >"$output"
   fi
-elif [[ $url == *reversiPlay* ]]; then
+elif [[ $data == *func=reversiPlay* ]]; then
   printf '{"auth":"[SUCCESS]","callbacks":{"funcs":[{"func":"DrawSingle","param1":"2","param2":"4","param3":"1"},{"func":"DrawSingle","param1":"3","param2":"4","param3":"1"}]}}' >"$output"
 else
   exit 1
@@ -48,7 +50,10 @@ PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/ou
 grep -q '^smoke-image: ok$' "$TMP/out"
 grep -q 'docker run -d -p 127.0.0.1::10000 -e PORT=10000 sample-image' "$TRACE"
 grep -q 'docker rm -f fake-container' "$TRACE"
-grep -q 'mMode%22%3A%201' "$TRACE"
+grep -q 'http://127.0.0.1:45678/FrontController' "$TRACE"
+grep -q -- '--data-urlencode para={"mMode": 1, "mPlayer": 1}' "$TRACE"
+grep -q -- '--data-urlencode func=setSetting' "$TRACE"
+grep -q -- '--data-urlencode func=reversiPlay' "$TRACE"
 rc=0
 PATH="$TMP/bin:$PATH" BAD_RESPONSE=1 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/failure-out" 2>&1 || rc=$?
 [[ $rc == 1 ]]

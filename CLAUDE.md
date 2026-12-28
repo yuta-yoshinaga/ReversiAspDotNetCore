@@ -7,7 +7,7 @@ ReversiAspDotNetCore is an ASP.NET Core 10 web application for playing Reversi. 
 ## Required tools
 
 - Docker, or a host .NET SDK 10. `scripts/dotnet.sh` uses the host only when `dotnet --list-sdks` reports a 10.0 SDK; otherwise it runs the SDK 10.0 Docker image.
-- Bash, Python 3, jq, and git for repository scripts and hooks.
+- Bash, Python 3, jq, git, and Node.js for repository scripts and hooks (`.claude/hooks/check-setting.test.sh`).
 - Docker and curl to build and smoke test the application image.
 - GNU Make is optional. Its targets only wrap the scripts and the Docker commands; `make run` serves the game on port 8080.
 
@@ -19,6 +19,7 @@ bash scripts/lint.sh
 bash scripts/test.sh
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh
 bash scripts/hooks-test.sh
+scripts/shared-page.sh check # requires network access
 docker build -t reversiaspdotnetcore .
 scripts/smoke-image.sh reversiaspdotnetcore
 make build
@@ -31,10 +32,10 @@ make hooks-test
 
 ## Architecture
 
-- `ReversiAspDotNetCore/ReversiController.cs` exposes the `setSetting`, `reset`, and `reversiPlay` operations used by the browser. It serializes replies as JSON and saves `ReversiPlay` in the session with Newtonsoft.Json.
+- `ReversiController.cs`: the page sends every operation (`setSetting`, `reset`, `reversiPlay`) as a form to `POST /FrontController`. With no game the response is 409, invalid settings return 400, and requests from other sites return 403.
 - `ReversiAspDotNetCore/Model/` contains game state and rules (`ReversiPlay`, `MyReversi`, and `ReversiAnz`), settings, board points and history, constants, and JSON callback/response types.
 - `Startup.cs` configures session storage with a 30 minute `IdleTimeout` and serves static files with `Cache-Control: no-cache`.
-- `ReversiAspDotNetCore/wwwroot/` contains the served page and its browser assets.
+- `ReversiAspDotNetCore/wwwroot/` is a copy of reversigo's `public/`. Make page changes in reversigo, then update this directory with `scripts/shared-page.sh sync <tag>`. The version is recorded in `scripts/shared-page.version`. The only page file specific to this repository is `check-setting.js`. The page uses `dialect: 'legacy'` for the older response format and supports only the `GameResult` feature.
 
 ## Testing
 
