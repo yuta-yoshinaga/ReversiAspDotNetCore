@@ -148,5 +148,43 @@ namespace ReversiAspDotNetCore.Tests
             }, Board(game, 6));
             Assert.Equal(0, game.getHistoryCnt());
         }
+
+        [Theory]
+        [InlineData(6)]
+        [InlineData(8)]
+        [InlineData(20)]
+        public void SquaresBeyondTheBoardAreRefused(int size)
+        {
+            var game = NewGame();
+            Assert.Equal(0, game.setMasuCnt(size));
+
+            foreach (var (y, x) in new[] { (size, 0), (0, size), (size, size), (-1, 0), (0, -1) })
+            {
+                Assert.Equal(-1, game.getMasuSts(y, x));
+                Assert.Equal(-1, game.getMasuStsOld(y, x));
+                Assert.Equal(0, game.getMasuStsEna(Black, y, x));
+                Assert.Equal(-1, game.getMasuStsCnt(Black, y, x));
+                Assert.Equal(0, game.getPassEna(Black, y, x));
+                Assert.Null(game.getPointAnz(Black, y, x));
+                Assert.Equal(-1, game.setMasuSts(Black, y, x));
+            }
+            Assert.Null(game.getPoint(Black, size * size));
+            Assert.Null(game.getHistory(size * size));
+
+            Assert.Equal(0, game.getMasuSts(size - 1, size - 1));
+            Assert.NotNull(game.getPoint(Black, size * size - 1));
+            Assert.NotNull(game.getHistory(size * size - 1));
+        }
+
+        [Fact]
+        public void LargestBoardIsAllowedAndALargerOneIsNot()
+        {
+            var game = NewGame();
+
+            Assert.Equal(0, game.setMasuCnt(20));
+            Assert.Equal(1, game.getMasuSts(9, 9));
+            Assert.Equal(-1, game.setMasuCnt(21));
+            Assert.Equal(1, game.getMasuSts(9, 9));
+        }
     }
 }

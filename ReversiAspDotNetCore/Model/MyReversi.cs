@@ -655,7 +655,7 @@ namespace ReversiAspDotNetCore
 		private int checkPara(int para, int min, int max)
 		{
 			int ret = -1;
-			if (min <= para && para <= max) ret = 0;
+			if (min <= para && para < max) ret = 0;
 			return ret;
 		}
 
@@ -1156,7 +1156,7 @@ namespace ReversiAspDotNetCore
 			int ret = -1;
 			int chg = 0;
 
-			if (this.checkPara(cnt, 0, this.mMasuCntMax) == 0) {
+			if (this.checkPara(cnt, 0, this.mMasuCntMax + 1) == 0) {		// 個数なので上限を含む
 				if (this.mMasuCnt != cnt) chg = 1;
 				this.mMasuCnt = cnt;
 				ret = 0;

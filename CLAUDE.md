@@ -59,8 +59,6 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 
 ## Known issues
 
-- `docker-compose.yml` points to the nonexistent `ReversiAspDotNetCore/Dockerfile`. `docker compose build` therefore fails; use the root `Dockerfile` directly.
-- `MyReversi.checkPara` includes the upper boundary, so it accepts a location one cell beyond the board. On a 20x20 board a move at (20,0) reads outside the array and the server answers 500. reversigo has already fixed this.
 - .NET Core 3.1 is out of support. Upgrade it in a separate change with approval.
 
 ## Commit message format
