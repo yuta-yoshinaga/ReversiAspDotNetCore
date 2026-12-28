@@ -49,8 +49,8 @@ then
   fail 'home page content check failed'
 fi
 
-setting=$(python3 -I -c 'import json,urllib.parse; print(urllib.parse.quote(json.dumps({"mMode":1,"mPlayer":1}), safe=""))')
-status=$(curl -sS -o "$tmp/setting" -w '%{http_code}' -c "$tmp/cookies" "$url/Reversi/setSetting/?func=setSetting&para=$setting") || fail 'setting request failed'
+setting=$(python3 -I -c 'import json; print(json.dumps({"mMode":1,"mPlayer":1}))')
+status=$(curl -sS -o "$tmp/setting" -w '%{http_code}' -c "$tmp/cookies" --data-urlencode func=setSetting --data-urlencode "para=$setting" "$url/FrontController") || fail 'setting request failed'
 [[ $status == 200 ]] || fail "setting returned HTTP $status"
 if ! python3 -I - "$tmp/setting" <<'PY'
 import json
@@ -63,7 +63,7 @@ then
   fail 'setting response check failed'
 fi
 
-status=$(curl -sS -o "$tmp/play" -w '%{http_code}' -b "$tmp/cookies" -c "$tmp/cookies" "$url/Reversi/reversiPlay/?func=reversiPlay&y=2&x=4") || fail 'move request failed'
+status=$(curl -sS -o "$tmp/play" -w '%{http_code}' -b "$tmp/cookies" -c "$tmp/cookies" --data-urlencode func=reversiPlay --data-urlencode y=2 --data-urlencode x=4 "$url/FrontController") || fail 'move request failed'
 [[ $status == 200 ]] || fail "move returned HTTP $status"
 if ! python3 -I - "$tmp/play" <<'PY'
 import json

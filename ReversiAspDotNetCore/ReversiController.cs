@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,26 +25,32 @@ namespace ReversiAspDotNetCore
     public class ReversiController : ControllerBase
     {
         const string SessionKey = "_ReversiPlay";
+
+        [NonAction]
         public ReversiPlay getReversiPlay()
         {
-            ReversiPlay rvPlay = new ReversiPlay();
-            if (HttpContext.Session.Get<ReversiPlay>(SessionKey) == default)
+            ReversiPlay rvPlay = HttpContext.Session.Get<ReversiPlay>(SessionKey);
+            if (rvPlay == default)
             {
+                rvPlay = new ReversiPlay();
                 HttpContext.Session.Set<ReversiPlay>(SessionKey, rvPlay);
             }
-            else
-            {
-                rvPlay = HttpContext.Session.Get<ReversiPlay>(SessionKey);
-            }
+            AttachCallbacks(rvPlay);
+            return rvPlay;
+        }
+
+        private void AttachCallbacks(ReversiPlay rvPlay)
+        {
             rvPlay.mCallbacks = new CallbacksJson();
             rvPlay.viewMsgDlg = this.ViewMsgDlg;
+            rvPlay.gameResult = this.GameResult;
             rvPlay.drawSingle = this.DrawSingle;
             rvPlay.curColMsg = this.CurColMsg;
             rvPlay.curStsMsg = this.CurStsMsg;
             rvPlay.wait = this.Wait;
-            return rvPlay;
         }
 
+        [NonAction]
         public async Task<string> getResJson(ReversiPlay rvPlay)
         {
             ResJson resJson = new ResJson();
@@ -55,26 +62,64 @@ namespace ReversiAspDotNetCore
             return Newtonsoft.Json.JsonConvert.SerializeObject(resJson);
         }
 
-        public async Task<IActionResult> setSetting([FromQuery(Name = "func")] string func, [FromQuery(Name = "para")] string para)
+        private IActionResult EmptyResponse(int statusCode)
         {
-            ReversiPlay rvPlay = this.getReversiPlay();
-            rvPlay.mSetting = JsonConvert.DeserializeObject<ReversiSetting>(para);
-            rvPlay.reset();
-            return Content(await this.getResJson(rvPlay), "application/json");
+            return new ContentResult { StatusCode = statusCode, Content = "{\"auth\":\"\",\"callbacks\":{\"funcs\":[]}}", ContentType = "application/json" };
         }
 
-        public async Task<IActionResult> reset([FromQuery(Name = "func")] string func)
+        private bool IsFromThisSite()
         {
-            ReversiPlay rvPlay = this.getReversiPlay();
-            rvPlay.reset();
-            return Content(await this.getResJson(rvPlay), "application/json");
+            if (Request.Headers.TryGetValue("Sec-Fetch-Site", out var fetchSite))
+            {
+                return string.Equals(fetchSite.ToString(), "same-origin", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(fetchSite.ToString(), "none", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (!Request.Headers.TryGetValue("Origin", out var origin)) return true;
+            if (!Uri.TryCreate(origin.ToString(), UriKind.Absolute, out var originUri)) return false;
+            return string.Equals(originUri.Authority, Request.Host.Value, StringComparison.OrdinalIgnoreCase);
         }
 
-        public async Task<IActionResult> reversiPlay([FromQuery(Name = "func")] string func, [FromQuery(Name = "y")] int y, [FromQuery(Name = "x")] int x)
+        [HttpPost("/FrontController")]
+        public async Task<IActionResult> FrontController([FromForm] string func, [FromForm] string para, [FromForm] int? y, [FromForm] int? x)
         {
-            ReversiPlay rvPlay = this.getReversiPlay();
-            rvPlay.reversiPlay(y,x);
-            return Content(await this.getResJson(rvPlay), "application/json");
+            if (!IsFromThisSite()) return StatusCode(StatusCodes.Status403Forbidden);
+
+            if (func == "setSetting")
+            {
+                ReversiSetting setting;
+                try
+                {
+                    if (string.IsNullOrEmpty(para)) return EmptyResponse(StatusCodes.Status400BadRequest);
+                    var json = JToken.Parse(para);
+                    if (json.Type != JTokenType.Object) return EmptyResponse(StatusCodes.Status400BadRequest);
+                    setting = json.ToObject<ReversiSetting>();
+                    if (setting == null || setting.mMasuCnt < 6 || setting.mMasuCnt > ReversiConst.DEF_MASU_CNT_MAX_VAL)
+                        return EmptyResponse(StatusCodes.Status400BadRequest);
+                }
+                catch (JsonException)
+                {
+                    return EmptyResponse(StatusCodes.Status400BadRequest);
+                }
+
+                ReversiPlay rvPlay = this.getReversiPlay();
+                rvPlay.mSetting = setting;
+                rvPlay.reset();
+                return Content(await this.getResJson(rvPlay), "application/json");
+            }
+
+            if (func == "reset" || func == "reversiPlay")
+            {
+                if (func == "reversiPlay" && (!y.HasValue || !x.HasValue)) return EmptyResponse(StatusCodes.Status400BadRequest);
+                ReversiPlay rvPlay = HttpContext.Session.Get<ReversiPlay>(SessionKey);
+                if (rvPlay == default) return EmptyResponse(StatusCodes.Status409Conflict);
+                AttachCallbacks(rvPlay);
+                if (func == "reset") rvPlay.reset();
+                else rvPlay.reversiPlay(y.Value, x.Value);
+                return Content(await this.getResJson(rvPlay), "application/json");
+            }
+
+            return EmptyResponse(StatusCodes.Status200OK);
         }
 
         ////////////////////////////////////////////////////////////////////////////////
@@ -87,12 +132,24 @@ namespace ReversiAspDotNetCore
         ///	@date			2020.07.27
         ///
         ////////////////////////////////////////////////////////////////////////////////
+        [NonAction]
         public FuncsJson ViewMsgDlg(string title , string msg)
         {
             FuncsJson funcs = new FuncsJson();
             funcs.func = "ViewMsgDlg";
             funcs.param1 = title;
             funcs.param2 = msg;
+            return funcs;
+        }
+
+        [NonAction]
+        public FuncsJson GameResult(int winner, int player, int level)
+        {
+            FuncsJson funcs = new FuncsJson();
+            funcs.func = "GameResult";
+            funcs.param1 = Convert.ToString(winner);
+            funcs.param2 = Convert.ToString(player);
+            funcs.param3 = Convert.ToString(level);
             return funcs;
         }
 
@@ -109,6 +166,7 @@ namespace ReversiAspDotNetCore
         ///	@date			2020.07.27
         ///
         ////////////////////////////////////////////////////////////////////////////////
+        [NonAction]
         public FuncsJson DrawSingle(int y, int x, int sts, int bk, string text)
         {
             FuncsJson funcs = new FuncsJson();
@@ -130,6 +188,7 @@ namespace ReversiAspDotNetCore
         ///	@date			2020.07.27
         ///
         ////////////////////////////////////////////////////////////////////////////////
+        [NonAction]
         public FuncsJson CurColMsg(string text)
         {
             FuncsJson funcs = new FuncsJson();
@@ -147,6 +206,7 @@ namespace ReversiAspDotNetCore
         ///	@date			2020.07.27
         ///
         ////////////////////////////////////////////////////////////////////////////////
+        [NonAction]
         public FuncsJson CurStsMsg(string text)
         {
             FuncsJson funcs = new FuncsJson();
@@ -164,6 +224,7 @@ namespace ReversiAspDotNetCore
         ///	@date			2020.07.27
         ///
         ////////////////////////////////////////////////////////////////////////////////
+        [NonAction]
         public FuncsJson Wait(int time)
         {
             FuncsJson funcs = new FuncsJson();
@@ -171,6 +232,5 @@ namespace ReversiAspDotNetCore
             funcs.param1 = Convert.ToString(time);
             return funcs;
         }
-
     }
 }
