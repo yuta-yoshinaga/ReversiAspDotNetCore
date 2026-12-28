@@ -10,7 +10,7 @@ argument-hint: "<file> <old-literal> <new-literal> -- <test command...>"
 Use this after adding a test that claims to cover a branch:
 
 ```bash
-bash .claude/skills/mutation-proof/scripts/mutate.sh ReversiAspDotNetCore/Model/MyReversi.cs 'if (this.getMasuStsEna(color, y, x) != 0) {' 'if (this.getMasuStsEna(color, y, x) == 0) {' -- scripts/test.sh
+bash .claude/skills/mutation-proof/scripts/mutate.sh ReversiAspDotNetCore/Model/MyReversi.cs 'if (this.getMasuStsEna(color, y, x) != 0) {' 'if (this.getMasuStsEna(color, y, x) == 0) {' -- scripts/test.sh --filter MovesFlipTheStonesBetween
 ```
 
 Choose a mutation that breaks the behavior asserted by the test. The literal must match exactly once; zero or multiple matches abort. The script restores the original file before the second run and on interruption.

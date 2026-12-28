@@ -9,6 +9,7 @@ ReversiAspDotNetCore is an ASP.NET Core 3.1 web application for playing Reversi.
 - Docker, or a host .NET SDK 3.1. `scripts/dotnet.sh` uses the host only when `dotnet --list-sdks` reports a 3.1 SDK; otherwise it runs the SDK 3.1 Docker image.
 - Bash, Python 3, jq, and git for repository scripts and hooks.
 - Docker and curl to build and smoke test the application image.
+- GNU Make is optional. Its targets only wrap the scripts and the Docker commands; `make run` serves the game on port 8080.
 
 ## Commands
 
@@ -59,7 +60,7 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 ## Known issues
 
 - `docker-compose.yml` points to the nonexistent `ReversiAspDotNetCore/Dockerfile`. `docker compose build` therefore fails; use the root `Dockerfile` directly.
-- `MyReversi.checkPara` includes the upper boundary, so it accepts a location one cell beyond the board. This is already fixed in the read-only `../reversigo` reference.
+- `MyReversi.checkPara` includes the upper boundary, so it accepts a location one cell beyond the board. On a 20x20 board a move at (20,0) reads outside the array and the server answers 500. reversigo has already fixed this.
 - .NET Core 3.1 is out of support. Upgrade it in a separate change with approval.
 
 ## Commit message format
@@ -78,4 +79,6 @@ Use Conventional Commits: `<type>[optional scope]: <description>`. Use a lowerca
 - Coverage analysis and coverage improvement: `.claude/skills/coverage-gate/SKILL.md`.
 - Preparing and landing a pull request: `.claude/skills/land-pr/SKILL.md`. Merge only after an explicit instruction in the current session.
 - Demonstrating that a test catches a regression: `.claude/skills/mutation-proof/SKILL.md`.
+- Reviewing tests for assertions that pass without checking behavior: `vacuous-test-hunter` agent.
+- C#-specific development rules: `.claude/rules/csharp.md`.
 - Repository acceptance check: run `.claude/receipt-check.sh` directly.
