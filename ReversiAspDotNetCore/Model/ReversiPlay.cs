@@ -32,6 +32,7 @@ namespace ReversiAspDotNetCore
 	{
 		#region デリゲート
 		public delegate FuncsJson ViewMsgDlg(string title , string msg);
+		public delegate FuncsJson GameResult(int winner, int player, int level);
 		public delegate FuncsJson DrawSingle(int y, int x, int sts, int bk, string text);
 		public delegate FuncsJson CurColMsg(string text);
 		public delegate FuncsJson CurStsMsg(string text);
@@ -49,6 +50,7 @@ namespace ReversiAspDotNetCore
 		private int _mGameEndSts = 0;							//!< ゲーム終了ステータス
 		private int _mPlayLock = 0;								//!< プレイロック
 		private ViewMsgDlg _viewMsgDlg = null;					//!< メッセージコールバック
+		private GameResult _gameResult = null;					//!< ゲーム結果コールバック
 		private DrawSingle _drawSingle = null;					//!< 描画コールバック
 		private CurColMsg _curColMsg = null;					//!< 現在の色メッセージコールバック
 		private CurStsMsg _curStsMsg = null;					//!< 現在のステータスメッセージコールバック
@@ -115,6 +117,12 @@ namespace ReversiAspDotNetCore
 		{
 			get { return _viewMsgDlg; }
 			set { _viewMsgDlg = value; }
+		}
+		[JsonIgnore]
+		public GameResult gameResult
+		{
+			get { return _gameResult; }
+			set { _gameResult = value; }
 		}
 		[JsonIgnore]
 		public DrawSingle drawSingle
@@ -337,6 +345,10 @@ namespace ReversiAspDotNetCore
 					else tmpMsg2 = "プレイヤー2の勝ちです。";
 				}
 				msgStr = tmpMsg1 + tmpMsg2;
+				int winner = whi == blk ? 0 : (whi < blk ? 1 : 2);
+				int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mPlayer : 0;
+				int level = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mType : 0;
+				this.GameResultLocal(winner, player, level);
 				this.ViewMsgDlgLocal("ゲーム終了", msgStr);
 
 				if (this.mSetting.mEndAnim == ReversiConst.DEF_END_ANIM_ON) {
@@ -936,6 +948,11 @@ namespace ReversiAspDotNetCore
 			} else if (what == ReversiConst.LC_MSG_MSG_DLG) {
 			} else if (what == ReversiConst.LC_MSG_DRAW_ALL_RESET) {
 			}
+		}
+
+		private void GameResultLocal(int winner, int player, int level)
+		{
+			if(this.gameResult != null) this.mCallbacks.funcs.Add(this.gameResult(winner, player, level));
 		}
 
 		////////////////////////////////////////////////////////////////////////////////

@@ -61,7 +61,7 @@ cat >"$TMP/bin/gh" <<'GH'
 case "$*" in
   *headRefOid*) echo "${HEAD:-abc}" ;;
   *checks*)
-    default='[{"bucket":"pass","name":"Hook Tests"},{"bucket":"pass","name":"Backend Lint"},{"bucket":"pass","name":"Backend Tests"},{"bucket":"pass","name":"Docker Image"}]'
+    default='[{"bucket":"pass","name":"Hook Tests"},{"bucket":"pass","name":"Backend Lint"},{"bucket":"pass","name":"Backend Tests"},{"bucket":"pass","name":"Docker Image"},{"bucket":"pass","name":"Shared Page"}]'
     printf '%s\n' "${CHECKS:-$default}"
     ;;
   *comments*) echo 0 ;;
@@ -76,7 +76,7 @@ run 'merge gate all pass' 0 bash "$ROOT/.claude/skills/land-pr/scripts/merge-gat
 run 'merge gate wrong head' 1 env HEAD=wrong bash "$ROOT/.claude/skills/land-pr/scripts/merge-gate.sh" 1 abc
 run 'merge gate missing required job' 1 env CHECKS='[{"bucket":"pass","name":"Hook Tests"}]' bash "$ROOT/.claude/skills/land-pr/scripts/merge-gate.sh" 1 abc
 
-pass_four='[{"bucket":"pass","name":"Hook Tests"},{"bucket":"pass","name":"Backend Lint"},{"bucket":"pass","name":"Backend Tests"},{"bucket":"pass","name":"Docker Image"}'
+pass_four='[{"bucket":"pass","name":"Hook Tests"},{"bucket":"pass","name":"Backend Lint"},{"bucket":"pass","name":"Backend Tests"},{"bucket":"pass","name":"Docker Image"},{"bucket":"pass","name":"Shared Page"}'
 pending_checks="$pass_four,{\"bucket\":\"pending\",\"name\":\"Extra Check\"}]"
 fail_checks="$pass_four,{\"bucket\":\"fail\",\"name\":\"Extra Check\"}]"
 run 'merge gate pending extra check' 1 env CHECKS="$pending_checks" bash "$ROOT/.claude/skills/land-pr/scripts/merge-gate.sh" 1 abc
