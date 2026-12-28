@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/bin"
+export STATE="$TMP/state" TRACE="$TMP/trace"
+
+cat >"$TMP/bin/docker" <<'DOCKER'
+#!/usr/bin/env bash
+printf 'docker %s\n' "$*" >>"$TRACE"
+case "$1" in
+  run) echo fake-container ;;
+  port) echo 127.0.0.1:45678 ;;
+  logs) echo fake docker log ;;
+  rm) exit 0 ;;
+  *) exit 2 ;;
+esac
+DOCKER
+
+cat >"$TMP/bin/curl" <<'CURL'
+#!/usr/bin/env bash
+printf 'curl %s\n' "$*" >>"$TRACE"
+output=''
+url=${!#}
+while (($#)); do
+  if [[ $1 == -o ]]; then output=$2; shift 2; else shift; fi
+done
+if [[ $url == */ ]]; then
+  printf '<title>Reversi</title>' >"$output"
+elif [[ $url == *setSetting* ]]; then
+  if [[ ${BAD_RESPONSE:-0} == 1 ]]; then
+    printf '{"auth":"[FAIL]"}' >"$output"
+  else
+    printf '{"auth":"[SUCCESS]"}' >"$output"
+  fi
+elif [[ $url == *reversiPlay* ]]; then
+  printf '{"auth":"[SUCCESS]","callbacks":{"funcs":[{"func":"DrawSingle","param1":"2","param2":"4","param3":"1"},{"func":"DrawSingle","param1":"3","param2":"4","param3":"1"}]}}' >"$output"
+else
+  exit 1
+fi
+echo 200
+CURL
+chmod +x "$TMP/bin/docker" "$TMP/bin/curl"
+
+PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/out"
+grep -q '^smoke-image: ok$' "$TMP/out"
+grep -q 'docker run -d -p 127.0.0.1::10000 -e PORT=10000 sample-image' "$TRACE"
+grep -q 'docker rm -f fake-container' "$TRACE"
+grep -q 'mMode%22%3A%201' "$TRACE"
+rc=0
+PATH="$TMP/bin:$PATH" BAD_RESPONSE=1 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/failure-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q '^fake docker log$' "$TMP/failure-out"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 2 ]]
+echo 'smoke-image: test ok'

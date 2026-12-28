@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -uo pipefail
-if command -v dotnet >/dev/null 2>&1; then
-  exec dotnet "$@"
+host_dotnet=$(command -v dotnet 2>/dev/null || true)
+if [[ -n $host_dotnet ]] && "$host_dotnet" --list-sdks 2>/dev/null | grep -Eq '^3\.1\.'; then
+  exec "$host_dotnet" "$@"
 fi
 if ! command -v docker >/dev/null 2>&1; then
-  echo 'dotnet.sh: dotnet and docker are both unavailable' >&2
+  if [[ -n $host_dotnet ]]; then
+    echo 'dotnet.sh: host dotnet does not have a 3.1 SDK, and docker is unavailable' >&2
+  else
+    echo 'dotnet.sh: dotnet and docker are both unavailable' >&2
+  fi
   exit 127
 fi
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)

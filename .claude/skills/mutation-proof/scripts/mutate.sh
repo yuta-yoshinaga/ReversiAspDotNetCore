@@ -28,7 +28,7 @@ set +e
 "$@" >"${backup}.mutated-output" 2>&1
 mutated_rc=$?
 cat "${backup}.mutated-output"
-failures=$(grep -Ec '^  (X .+ \[9ms\]|Failed .+ \[9 ms\])$' "${backup}.mutated-output" || true)
+failures=$(grep -Ec '^  (X .+ \[[^]]+\]|Failed .+ \[[^]]+\])$' "${backup}.mutated-output" || true)
 threshold=${MUTATION_MAX_FAILURES:-3}
 if (( failures > threshold )); then echo "WARNING: mutation caused $failures failing tests (limit $threshold); it may have crashed the package." >&2; fi
 restore
