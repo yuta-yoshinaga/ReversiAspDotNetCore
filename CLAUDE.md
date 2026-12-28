@@ -33,7 +33,7 @@ make hooks-test
 
 - `ReversiAspDotNetCore/ReversiController.cs` exposes the `setSetting`, `reset`, and `reversiPlay` operations used by the browser. It serializes replies as JSON and saves `ReversiPlay` in the session with Newtonsoft.Json.
 - `ReversiAspDotNetCore/Model/` contains game state and rules (`ReversiPlay`, `MyReversi`, and `ReversiAnz`), settings, board points and history, constants, and JSON callback/response types.
-- `Startup.cs` configures session storage with a 10 second `IdleTimeout`.
+- `Startup.cs` configures session storage with a 30 minute `IdleTimeout` and serves static files with `Cache-Control: no-cache`.
 - `ReversiAspDotNetCore/wwwroot/` contains the served page and its browser assets.
 
 ## Testing
@@ -54,7 +54,7 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 
 - `develop` is the default branch and the target for pull requests.
 - Pushing to `master` triggers `release-tag.yml`, which creates a version tag and a GitHub Release.
-- README.md lists the Render production and dev URLs. Which branch deploys to each URL has not been verified.
+- `develop` deploys to the dev URL and `master` deploys to the production URL; both URLs are listed in README.md.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
 
 ## Commit message format

@@ -26,7 +26,7 @@ namespace ReversiAspDotNetCore
             services.AddDistributedMemoryCache();
             services.AddSession(options =>
             {
-                options.IdleTimeout = TimeSpan.FromSeconds(10);
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
             });
@@ -41,7 +41,11 @@ namespace ReversiAspDotNetCore
                 app.UseDeveloperExceptionPage();
             }
             app.UseDefaultFiles();
-            app.UseStaticFiles();
+            // Revalidate assets so pages always use files from the same version.
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+            });
             app.UseRouting();
             app.UseSession();
             app.UseEndpoints(endpoints =>
