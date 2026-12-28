@@ -2,11 +2,11 @@
 
 ## Overview
 
-ReversiAspDotNetCore is an ASP.NET Core 3.1 web application for playing Reversi. The C# application is in `ReversiAspDotNetCore/`; its static HTML, CSS, and JavaScript files are under `ReversiAspDotNetCore/wwwroot/`. The server stores game state in an ASP.NET Core session.
+ReversiAspDotNetCore is an ASP.NET Core 10 web application for playing Reversi. The C# application is in `ReversiAspDotNetCore/`; its static HTML, CSS, and JavaScript files are under `ReversiAspDotNetCore/wwwroot/`. The server stores game state in an ASP.NET Core session.
 
 ## Required tools
 
-- Docker, or a host .NET SDK 3.1. `scripts/dotnet.sh` uses the host only when `dotnet --list-sdks` reports a 3.1 SDK; otherwise it runs the SDK 3.1 Docker image.
+- Docker, or a host .NET SDK 10. `scripts/dotnet.sh` uses the host only when `dotnet --list-sdks` reports a 10.0 SDK; otherwise it runs the SDK 10.0 Docker image.
 - Bash, Python 3, jq, and git for repository scripts and hooks.
 - Docker and curl to build and smoke test the application image.
 - GNU Make is optional. Its targets only wrap the scripts and the Docker commands; `make run` serves the game on port 8080.
@@ -56,10 +56,6 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 - Pushing to `master` triggers `release-tag.yml`, which creates a version tag and a GitHub Release.
 - README.md lists the Render production and dev URLs. Which branch deploys to each URL has not been verified.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
-
-## Known issues
-
-- .NET Core 3.1 is out of support. Upgrade it in a separate change with approval.
 
 ## Commit message format
 

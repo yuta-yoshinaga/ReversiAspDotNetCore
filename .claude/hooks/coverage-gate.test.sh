@@ -14,7 +14,7 @@ r=sys.argv[1]; tree=subprocess.check_output(['git','-C',r,'write-tree']).strip()
 PY
 cat >"$TMP/bin/dotnet" <<'D'
 #!/usr/bin/env bash
-if [[ ${1:-} == --list-sdks ]]; then echo '3.1.426 [/fake]'; exit 0; fi
+if [[ ${1:-} == --list-sdks ]]; then echo '10.0.405 [/fake]'; exit 0; fi
 r=; while (($#)); do if [[ $1 == --results-directory ]]; then r=$2; shift 2; else shift; fi; done
 mkdir -p "$r"; [[ ${FAIL:-0} != 1 ]] || exit 17
 echo '<TestRun><ResultSummary><Counters total="1" executed="1" passed="1" failed="0"/></ResultSummary></TestRun>' >"$r/x.trx"
