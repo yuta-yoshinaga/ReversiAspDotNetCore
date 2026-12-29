@@ -236,9 +236,9 @@ namespace ReversiAspDotNetCore
         [NonAction]
         ////////////////////////////////////////////////////////////////////////////////
         ///	@brief		勝者、プレイヤー色、CPU レベルを通知するコールバックを作る
-        ///	@param[in]	winner	勝者の色
-        ///	@param[in]	player	プレイヤーの色
-        ///	@param[in]	level	CPU レベル
+        ///	@param[in]	winner	勝者 (0: 引き分け、1: プレイヤー1、2: プレイヤー2)
+        ///	@param[in]	player	戦績に数える対局でのプレイヤーの色 (1: 黒、2: 白)。数えない対局は 0
+        ///	@param[in]	level	戦績に数える対局での CPU の強さ。数えない対局は 0
         ///	@return	GameResult コールバック
         ////////////////////////////////////////////////////////////////////////////////
         public FuncsJson GameResult(int winner, int player, int level)
@@ -269,9 +269,9 @@ namespace ReversiAspDotNetCore
 
         [NonAction]
         ////////////////////////////////////////////////////////////////////////////////
-        ///	@brief		着手一覧と待った可能状態を通知するコールバックを作る
+        ///	@brief		着手一覧と「待った」ができるかを通知するコールバックを作る
         ///	@param[in]	moves	画面に表示する着手一覧
-        ///	@param[in]	canUndo	待った可能なら true
+        ///	@param[in]	canUndo	「待った」ができれば true
         ///	@return	Moves コールバック
         ////////////////////////////////////////////////////////////////////////////////
         public FuncsJson Moves(string moves, bool canUndo)
