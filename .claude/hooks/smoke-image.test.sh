@@ -14,6 +14,10 @@ case "$1" in
   run) echo fake-container ;;
   port) echo 127.0.0.1:45678 ;;
   logs) echo fake docker log ;;
+  exec)
+    if [[ ${EXEC_FAIL:-0} == 1 ]]; then exit 1; fi
+    echo "${FAKE_UID:-1654}"
+    ;;
   rm) exit 0 ;;
   *) exit 2 ;;
 esac
@@ -49,7 +53,8 @@ chmod +x "$TMP/bin/docker" "$TMP/bin/curl"
 PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/out"
 grep -q '^smoke-image: ok$' "$TMP/out"
 grep -q 'docker run -d -p 127.0.0.1::10000 -e PORT=10000 sample-image' "$TRACE"
-grep -q 'docker rm -f fake-container' "$TRACE"
+grep -q 'docker exec fake-container id -u' "$TRACE"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 1 ]]
 grep -q 'http://127.0.0.1:45678/FrontController' "$TRACE"
 grep -q -- '--data-urlencode para={"mMode": 1, "mPlayer": 1}' "$TRACE"
 grep -q -- '--data-urlencode func=setSetting' "$TRACE"
@@ -59,4 +64,14 @@ PATH="$TMP/bin:$PATH" BAD_RESPONSE=1 bash "$ROOT/scripts/smoke-image.sh" sample-
 [[ $rc == 1 ]]
 grep -q '^fake docker log$' "$TMP/failure-out"
 [[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 2 ]]
+rc=0
+PATH="$TMP/bin:$PATH" FAKE_UID=0 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/root-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q 'smoke-image: container runs as root' "$TMP/root-out"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 3 ]]
+rc=0
+PATH="$TMP/bin:$PATH" EXEC_FAIL=1 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/exec-failure-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q 'smoke-image: could not determine container user ID' "$TMP/exec-failure-out"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 4 ]]
 echo 'smoke-image: test ok'

@@ -31,7 +31,7 @@ snapshot() { (cd "$repo/ReversiAspDotNetCore/wwwroot" && find . -type f -print0 
 check 'invalid tag fails' 1 invoke sync v1.2
 check 'sync succeeds' 0 invoke sync v1.2.3
 check 'check succeeds after sync' 0 invoke check
-grep -Fq "Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'GameResult', 'Type3'] });" "$repo/ReversiAspDotNetCore/wwwroot/index.html" && { echo 'ok - startup transformed'; PASS=$((PASS+1)); } || { echo 'FAIL - startup transform missing'; FAIL=$((FAIL+1)); }
+grep -Fq "Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3'] });" "$repo/ReversiAspDotNetCore/wwwroot/index.html" && { echo 'ok - startup transformed'; PASS=$((PASS+1)); } || { echo 'FAIL - startup transform missing'; FAIL=$((FAIL+1)); }
 grep -Fq '<script src="./check-setting.js"></script>' "$repo/ReversiAspDotNetCore/wwwroot/index.html" && { echo 'ok - local script inserted'; PASS=$((PASS+1)); } || { echo 'FAIL - local script missing'; FAIL=$((FAIL+1)); }
 grep -Fq 'https://reversiaspdotnetcore.onrender.com/images/preview.png' "$repo/ReversiAspDotNetCore/wwwroot/index.html" && { echo 'ok - image host transformed'; PASS=$((PASS+1)); } || { echo 'FAIL - image host missing'; FAIL=$((FAIL+1)); }
 printf 'local setting guard\n' > "$repo/ReversiAspDotNetCore/wwwroot/check-setting.js"
@@ -50,13 +50,13 @@ lines = [
     b"<html>\n",
     b'    <meta property="og:image" content="https://reversigo.onrender.com/images/preview.png">\n',
     b'    <script src="./js/func.js"></script>\n',
-    b"        Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'GameResult', 'Type3'] });\n",
+    b"        Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3'] });\n",
     b"</html>\n",
 ]
 targets = {
     "image": b'    <meta property="og:image" content="https://reversigo.onrender.com/images/preview.png">\n',
     "script": b'    <script src="./js/func.js"></script>\n',
-    "startup": b"        Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'GameResult', 'Type3'] });\n",
+    "startup": b"        Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3'] });\n",
 }
 target = targets[kind]
 if count == 0:
@@ -154,7 +154,7 @@ edit = sys.argv[2]
 if edit == 'html':
     text = text.replace('<html>', '<body>', 1)
 elif edit == 'features':
-    text = text.replace(", features: ['resume', 'redraw', 'GameResult', 'Type3']", '', 1)
+    text = text.replace(", features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3']", '', 1)
 elif edit == 'newline':
     text += '\n'
 elif edit == 'setting':

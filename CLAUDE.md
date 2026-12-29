@@ -32,12 +32,12 @@ make hooks-test
 
 ## Architecture
 
-- `ReversiController.cs`: the page sends every operation (`setSetting`, `reset`, `reversiPlay`, `resume`, `redraw`) as a form to `POST /FrontController`. With no game the response is 409, invalid settings return 400, and requests from other sites return 403.
+- `ReversiController.cs`: the page sends every operation (`setSetting`, `reset`, `reversiPlay`, `resume`, `redraw`, `undo`) as a form to `POST /FrontController`. With no game the response is 409, invalid settings return 400, and requests from other sites return 403.
 - `ReversiAspDotNetCore/Model/` contains game state and rules (`ReversiPlay`, `MyReversi`, and `ReversiSearch`), settings, board points and history, constants, and JSON callback/response types.
 - A session stores only the settings and the moves (`SavedGame`), and the board is rebuilt from them for each command. State added to `ReversiPlay` or `MyReversi` must be restored by `SavedGame.ToPlay()`.
 - `Startup.cs` configures session storage with a 30 minute `IdleTimeout` and serves static files with `Cache-Control: no-cache`.
 - Hook command reading is centralized in `.claude/hooks/lib/shell_segments.py` `commands()`. That parser and the two git guards are copies from reversigo; make hook changes in reversigo first.
-- `ReversiAspDotNetCore/wwwroot/` is a copy of reversigo's `public/`. Make page changes in reversigo, then update this directory with `scripts/shared-page.sh sync <tag>`. The version is recorded in `scripts/shared-page.version`. The only page file specific to this repository is `check-setting.js`. The page uses `dialect: 'legacy'` for the older response format and supports the `resume`, `redraw`, `GameResult`, and `Type3` features.
+- `ReversiAspDotNetCore/wwwroot/` is a copy of reversigo's `public/`. Make page changes in reversigo, then update this directory with `scripts/shared-page.sh sync <tag>`. The version is recorded in `scripts/shared-page.version`. The only page file specific to this repository is `check-setting.js`. The page uses `dialect: 'legacy'` for the older response format and supports the `resume`, `redraw`, `undo`, `Moves`, `GameResult`, and `Type3` features.
 - `ReversiSearch` is a port of reversigo's `internal/domain/ReversiSearch.go`, used by the levels 3 (fairly strong) and 2 (strong). Its budget counts the squares it looks at, not time. The tests compare its moves with those of reversigo in `ReversiAspDotNetCore.Tests/TestData/search-moves.txt`, so change both together.
 
 ## Testing
@@ -59,6 +59,8 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 - `develop` is the default branch and the target for pull requests.
 - Pushing to `master` triggers `release-tag.yml`, which creates a version tag and a GitHub Release.
 - `develop` deploys to the dev URL and `master` deploys to the production URL; both URLs are listed in README.md.
+- Both Render services deploy only when a push changes one of their Build Filter paths: `Dockerfile`, `.dockerignore`, or `ReversiAspDotNetCore/**`. When the image build starts to use another file, add its path to both services too. Otherwise a change to that file alone is not deployed, and nothing reports it.
+- `develop` requires the five jobs of `ci.yml` to pass. When a job is renamed, change the required checks in the branch protection too. Administrators can still bypass them; do not do that without an explicit instruction. The weekly shared page pull request comes from `GITHUB_TOKEN`, which may not start CI: close and reopen it to run the checks.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
 - Renovate (`renovate.json`) opens dependency updates against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, seven days after a release at the earliest, and never merges. Dependabot opens only security fixes. No pull request check tries the "release actions" group. New .NET versions are held because `TargetFramework`, both images in `Dockerfile`, and `scripts/dotnet.sh` must change together; the Dependency Dashboard issue lists them.
 

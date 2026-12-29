@@ -38,6 +38,9 @@ for ((attempt = 0; attempt < 30; attempt++)); do
   sleep 1
 done
 [[ $ready == 1 ]] || fail 'server did not return HTTP 200 within 30 seconds'
+uid=$(docker exec "$container" id -u) || fail 'could not determine container user ID'
+[[ -n $uid ]] || fail 'container user ID is empty'
+[[ $uid != 0 ]] || fail 'container runs as root'
 if ! python3 -I - "$tmp/home" <<'PY'
 from pathlib import Path
 import sys

@@ -34,6 +34,7 @@ namespace ReversiAspDotNetCore
 		public delegate FuncsJson ViewMsgDlg(string title , string msg);
 		public delegate FuncsJson GameResult(int winner, int player, int level);
 		public delegate FuncsJson LastMove(int y, int x);
+		public delegate FuncsJson Moves(string moves, bool canUndo);
 		public delegate FuncsJson DrawSingle(int y, int x, int sts, int bk, string text);
 		public delegate FuncsJson CurColMsg(string text);
 		public delegate FuncsJson CurStsMsg(string text);
@@ -48,9 +49,11 @@ namespace ReversiAspDotNetCore
 		private ReversiPoint[] _mEdge;							//!< CPU用角マスワーク
 		private int _mGameEndSts = 0;							//!< ゲーム終了ステータス
 		private int _mPlayLock = 0;								//!< プレイロック
+		private int _mUndone = 0;								//!< 待った使用済み
 		private ViewMsgDlg _viewMsgDlg = null;					//!< メッセージコールバック
 		private GameResult _gameResult = null;					//!< ゲーム結果コールバック
 		private LastMove _lastMove = null;						//!< 直前の手コールバック
+		private Moves _moves = null;							//!< 棋譜コールバック
 		private DrawSingle _drawSingle = null;					//!< 描画コールバック
 		private CurColMsg _curColMsg = null;					//!< 現在の色メッセージコールバック
 		private CurStsMsg _curStsMsg = null;					//!< 現在のステータスメッセージコールバック
@@ -96,6 +99,11 @@ namespace ReversiAspDotNetCore
 			get { return _mPlayLock; }
 			set { _mPlayLock = value; }
 		}
+		public int mUndone
+		{
+			get { return _mUndone; }
+			set { _mUndone = value; }
+		}
 		[JsonIgnore]
 		public CallbacksJson mCallbacks
 		{
@@ -119,6 +127,12 @@ namespace ReversiAspDotNetCore
 		{
 			get { return _lastMove; }
 			set { _lastMove = value; }
+		}
+		[JsonIgnore]
+		public Moves moves
+		{
+			get { return _moves; }
+			set { _moves = value; }
 		}
 		[JsonIgnore]
 		public DrawSingle drawSingle
@@ -362,8 +376,9 @@ namespace ReversiAspDotNetCore
 			}
 			msgStr = tmpMsg1 + tmpMsg2;
 			int winner = whi == blk ? 0 : (whi < blk ? 1 : 2);
-			int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mPlayer : 0;
-			int level = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mType : 0;
+			int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mPlayer : 0;
+			int level = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mType : 0;
+			if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone != 0) msgStr += "\n待ったを使ったので、戦績には数えません。";
 			this.GameResultLocal(winner, player, level);
 			this.ViewMsgDlgLocal("ゲーム終了", msgStr);
 		}
@@ -382,6 +397,67 @@ namespace ReversiAspDotNetCore
 				this.drawUpdateForcibly(ReversiConst.DEF_ASSIST_OFF);
 				this.SendGameResult();											// 画面が結果を受け取れなかったときのため
 			}
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			待ったの後に残る手数
+		///	@fn				int movesToKeep()
+		///	@return			残る手数 (取り消せる手が無いときは -1)
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		private int movesToKeep()
+		{
+			if (this.mGameEndSts != 0) return -1;
+			int count = this.mReversi.getHistoryCnt();
+			if (count == 0) return -1;
+			if (this.mSetting.mMode != ReversiConst.DEF_MODE_ONE) return count - 1;
+			for (var i = count - 1; i >= 0; i--) {
+				// CPUの返し手は、プレイヤーの手と一緒に取り消す
+				if (this.mReversi.getHistory(i).color == this.mCurColor) return i;
+			}
+			return -1;
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			待った
+		///	@fn				void undo()
+		///	@return			ありません
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public void undo()
+		{
+			int keep = this.movesToKeep();
+			if (keep >= 0) {
+				int color = this.mReversi.getHistory(keep).color;
+				var moves = new int[keep * 3];
+				for (var i = 0; i < keep; i++) {
+					var item = this.mReversi.getHistory(i);
+					moves[i * 3] = item.color;
+					moves[i * 3 + 1] = item.point.y;
+					moves[i * 3 + 2] = item.point.x;
+				}
+				this.mReversi.restoreHistory(moves);
+				if (this.mSetting.mMode != ReversiConst.DEF_MODE_ONE) this.mCurColor = color;
+				this.mUndone = 1;
+			}
+			this.redraw();
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			棋譜の送信
+		///	@fn				void sendMoves()
+		///	@return			ありません
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public void sendMoves()
+		{
+			if (this.moves == null) return;
+			var items = new List<string>();
+			for (var i = 0; i < this.mReversi.getHistoryCnt(); i++) {
+				var history = this.mReversi.getHistory(i);
+				items.Add(history.color.ToString() + (char)('a' + history.point.x) + (history.point.y + 1).ToString());
+			}
+			this.mCallbacks.funcs.Add(this.moves(string.Join(" ", items), this.movesToKeep() >= 0));
 		}
 
 		////////////////////////////////////////////////////////////////////////////////
@@ -637,6 +713,7 @@ namespace ReversiAspDotNetCore
 			var history = this.mReversi.getHistory(this.mReversi.getHistoryCnt() - 1);
 			if (history == null) this.LastMoveLocal(-1, -1);
 			else this.LastMoveLocal(history.point.y, history.point.x);
+			this.sendMoves();
 			// *** メッセージ送信 *** //
 			this.execMessage(ReversiConst.LC_MSG_CUR_COL, null);
 			// *** メッセージ送信 *** //
@@ -682,6 +759,7 @@ namespace ReversiAspDotNetCore
 
 			this.mPlayLock = 1;
 			this.mGameEndSts = 0;
+			this.mUndone = 0;
 
 			this.drawUpdateForcibly(this.mSetting.mAssist);
 
