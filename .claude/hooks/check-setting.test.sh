@@ -32,7 +32,7 @@ function check(saved) {
 const checked = (setting) => JSON.parse(check(JSON.stringify(setting)));
 
 // The script runs before the page starts, and the page speaks the names of this server.
-const start = "Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3'] });";
+const start = "Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'undo', 'changeSettings', 'Moves', 'GameResult', 'Type3'] });";
 assert.equal(html.split('Reversi.start(').length, 2);
 assert.ok(html.includes(start));
 assert.ok(html.indexOf('./js/func.js') < html.indexOf('./check-setting.js'));
@@ -47,8 +47,8 @@ for (const saved of ['{broken', '', 'null', '1', '"text"', '[]', '{}', '{"Mode":
 
 // The page before this one saved the names of the server, and the chosen values as text.
 const DEFAULTS = {
-  Mode: 0, Type: 2, Player: 1, Assist: 1, GameSpd: 1, EndAnim: 1, MasuCntMenu: 1, MasuCnt: 8,
-  PlayCpuInterVal: 500, PlayDrawInterVal: 50, EndDrawInterVal: 100, EndInterVal: 500, Theme: 'Cerulean',
+  Mode: 0, Type: 1, Player: 1, Assist: 1, GameSpd: 1, EndAnim: 1, MasuCntMenu: 1, MasuCnt: 8,
+  PlayCpuInterVal: 500, PlayDrawInterVal: 50, EndDrawInterVal: 46, EndInterVal: 500, Theme: 'Cerulean',
   PlayerColor1: '#000000', PlayerColor2: '#ffffff', BackGroundColor: '#00ff00', BorderColor: '#000000',
 };
 assert.deepEqual(checked({
