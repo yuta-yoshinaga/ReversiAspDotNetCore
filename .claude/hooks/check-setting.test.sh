@@ -39,22 +39,11 @@ assert.ok(html.indexOf('./js/func.js') < html.indexOf('./check-setting.js'));
 assert.ok(html.indexOf('./check-setting.js') < html.indexOf(start));
 assert.ok(html.includes('content="https://reversiaspdotnetcore.onrender.com/images/preview.png"'));
 
-// Settings with a theme of the menu stay as they are.
-const themes = fs.readdirSync(path.join(PAGE, 'css', 'theme'));
-assert.equal(themes.length, 17);
-for (const Theme of themes) {
-  const saved = JSON.stringify({ Mode: 1, MasuCnt: 16, Theme });
+// The page itself repairs damaged settings, so everything but the old names stays as it is.
+assert.equal(check(undefined), undefined);
+for (const saved of ['{broken', '', 'null', '1', '"text"', '[]', '{}', '{"Mode":1,"MasuCnt":16,"Theme":"Cosmo"}', '{"Mode":1,"Theme":"../../evil"}', '{"Mode":1,"mMode":"0"}']) {
   assert.equal(check(saved), saved);
 }
-assert.equal(check(undefined), undefined);
-
-// Any other theme becomes the default one, and the other settings stay.
-for (const Theme of ['"><img src=x onerror=alert(1)>', '"]', '../../evil', 'cerulean', 'Ceru', '', 'submit', '0', null, 1, ['Cosmo'], {}]) {
-  assert.deepEqual(checked({ Mode: 1, MasuCnt: 16, Theme }), { Mode: 1, MasuCnt: 16, Theme: 'Cerulean' });
-}
-
-// Settings that cannot be read are removed, so the page starts with the defaults.
-for (const saved of ['{broken', '', 'null', '1', '"text"', '[]']) assert.equal(check(saved), undefined, saved);
 
 // The page before this one saved the names of the server, and the chosen values as text.
 const DEFAULTS = {
@@ -74,7 +63,7 @@ assert.deepEqual(checked({
 });
 // Values that are missing or of the wrong kind become the defaults.
 assert.deepEqual(checked({ mMode: '1' }), { ...DEFAULTS, Mode: 1 });
-assert.deepEqual(checked({ mMode: 'two', mType: '', mPlayer: null, mAssist: {}, mPlayerColor1: 5, mTheme: '../../evil' }), DEFAULTS);
+assert.deepEqual(checked({ mMode: 'two', mType: '', mPlayer: null, mAssist: {}, mPlayerColor1: 5, mTheme: 7 }), DEFAULTS);
 // Once converted, they stay as they are.
 const converted = check(JSON.stringify({ mMode: '1', mTheme: 'Cosmo' }));
 assert.equal(check(converted), converted);
