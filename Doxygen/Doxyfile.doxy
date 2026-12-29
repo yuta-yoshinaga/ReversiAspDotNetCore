@@ -2,6 +2,7 @@
 PROJECT_NAME           = "ASP.NET Core リバーシプロジェクト"
 PROJECT_BRIEF          = ReversiAspDotNetCore
 OUTPUT_LANGUAGE        = Japanese-en
+CASE_SENSE_NAMES       = NO
 INPUT                  = ../ReversiAspDotNetCore
 STRIP_FROM_PATH        = ../ReversiAspDotNetCore
 FILE_PATTERNS          = *.cs
