@@ -175,11 +175,10 @@ namespace ReversiAspDotNetCore
                         && savedPlay.mSetting.mMode == setting.mMode
                         && savedPlay.mSetting.mType == setting.mType
                         && savedPlay.mSetting.mPlayer == setting.mPlayer
-                        && savedPlay.mSetting.mAssist == setting.mAssist
-                        && savedPlay.mSetting.mGameSpd == setting.mGameSpd
-                        && savedPlay.mSetting.mEndAnim == setting.mEndAnim
                         && savedPlay.mSetting.mMasuCnt == setting.mMasuCnt)
                     {
+                        savedPlay.mSetting = setting;
+                        savedPlay.mSetting.setInterVal();
                         AttachCallbacks(savedPlay);
                         savedPlay.redraw();
                         return Content(await this.getResJson(savedPlay), "application/json");

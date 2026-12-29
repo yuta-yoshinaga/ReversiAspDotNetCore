@@ -44,6 +44,10 @@ namespace ReversiAspDotNetCore
 		public const int DEF_GAME_SPD_MID = 1;							//!< ゲームスピード 普通
 		public const int DEF_GAME_SPD_SLOW = 2;							//!< ゲームスピード 遅い
 
+		public const int DEF_GAME_SPD_FAST_END = 1000;					//!< 終了アニメーションの長さの上限(msec) 早い
+		public const int DEF_GAME_SPD_MID_END = 3000;					//!< 終了アニメーションの長さの上限(msec) 普通
+		public const int DEF_GAME_SPD_SLOW_END = 6000;					//!< 終了アニメーションの長さの上限(msec) 遅い
+
 		public const int DEF_GAME_SPD_FAST_VAL = 0;						//!< ゲームスピード 早い
 		public const int DEF_GAME_SPD_MID_VAL = 50;						//!< ゲームスピード 普通
 		public const int DEF_GAME_SPD_SLOW_VAL = 100;					//!< ゲームスピード 遅い
