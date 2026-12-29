@@ -6,13 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2020 Yuta Yoshinaga. All Rights reserved.
+/// Copyright (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
-///
+/// Released under the MIT License. See the LICENSE file for details.
 ////////////////////////////////////////////////////////////////////////////////
 
 using System;
@@ -34,6 +30,7 @@ namespace ReversiAspDotNetCore
 		#endregion
 
 		#region プロパティ
+		///	@brief	クライアントに返すコールバック関数の一覧
 		public List<FuncsJson> funcs
 		{
 			get { return _funcs; }
@@ -44,7 +41,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				CallbacksJson()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///

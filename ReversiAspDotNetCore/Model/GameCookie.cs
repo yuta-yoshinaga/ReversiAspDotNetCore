@@ -12,11 +12,17 @@ namespace ReversiAspDotNetCore
 	/// </summary>
 	public static class GameCookie
 	{
+		/// <summary>盤面座標を 1 文字で表すための文字一覧</summary>
 		private const string Digits = "0123456789abcdefghij";		// マスの座標 (盤は最大 20x20)
+		/// <summary>Cookie に記録する設定値の数</summary>
 		private const int SettingCnt = 9;
+		/// <summary>現在の Cookie 形式に一致する正規表現</summary>
 		private static readonly Regex Format = new Regex(@"\A1(?:\.(-?[0-9]+)){9}\.([01])\.((?:[0-9a-j]{2})*)\z", RegexOptions.CultureInvariant);
 
 		/// <summary>終わった対局は続きがないので null を返す</summary>
+		/// <summary>保存した対局を Cookie 用の文字列にする</summary>
+		/// <param name="game">Cookie に記録する対局</param>
+		/// <returns>継続中の対局を表す文字列。終局済みなら null</returns>
 		public static string Encode(SavedGame game)
 		{
 			if (game.gameEndSts != 0) return null;
@@ -33,6 +39,9 @@ namespace ReversiAspDotNetCore
 		}
 
 		/// <summary>ブラウザで書き換えられる値なので信用せず、続けられない対局には null を返す</summary>
+		/// <summary>Cookie の文字列を検証し、続行できる対局に戻す</summary>
+		/// <param name="value">ブラウザから受け取った Cookie 値</param>
+		/// <returns>検証済みの対局。形式や手順が無効なら null</returns>
 		public static SavedGame Decode(string value)
 		{
 			if (value == null || value.Length > 1024) return null;
@@ -71,6 +80,9 @@ namespace ReversiAspDotNetCore
 			return new SavedGame { setting = setting, curColor = color, gameEndSts = 0, undone = match.Groups[2].Value == "1" ? 1 : 0, moves = moves.ToArray() };
 		}
 
+		/// <summary>指定した色と反対の石の色を返す</summary>
+		/// <param name="color">現在の石の色</param>
+		/// <returns>反対の石の色</returns>
 		private static int Opponent(int color)
 		{
 			return color == ReversiConst.REVERSI_STS_BLACK ? ReversiConst.REVERSI_STS_WHITE : ReversiConst.REVERSI_STS_BLACK;
