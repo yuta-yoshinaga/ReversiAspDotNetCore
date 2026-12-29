@@ -17,7 +17,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 try:
-    segments = module.segments(command)
+    commands = module.commands(command, os.getcwd())
 except Exception:
     print("{}")
     raise SystemExit
@@ -25,45 +25,14 @@ except Exception:
 def emit(value="{}"):
     print(value)
 
-def git_args(words):
-    index = 0
-    while index < len(words) and (
-        words[index] in {"sudo", "env", "command", "exec", "time"}
-        or ("=" in words[index] and not words[index].startswith("-"))
-    ):
-        index += 1
-    if index >= len(words) or os.path.basename(words[index]) != "git":
-        return None
-    args = words[index + 1:]
-    git_c = None
-    while args and args[0].startswith("-"):
-        option = args[0]
-        if option == "-C" and len(args) > 1:
-            git_c = os.path.join(git_c or "", args[1])
-        if option in {"-C", "-c", "--git-dir", "--work-tree"} and len(args) > 1:
-            args = args[2:]
-        else:
-            args = args[1:]
-    return args, git_c
-
 commit_targets = []
-cwd = os.getcwd()
-for words in segments:
-    if not words:
+for name, args, directory in commands:
+    if name != "git":
         continue
-    if os.path.basename(words[0]) == "cd" and len(words) > 1:
-        destination = os.path.abspath(os.path.join(cwd, os.path.expanduser(words[1])))
-        if os.path.isdir(destination):
-            cwd = destination
-        continue
-    parsed = git_args(words)
-    if not parsed:
-        continue
-    args, git_c = parsed
-    if args and args[0] == "commit" and not any(
-        option in {"--help", "-h", "--dry-run"} for option in args[1:]
+    target, subcommand, subcommand_args = module.git_call(args, directory)
+    if subcommand == "commit" and not any(
+        option in {"--help", "-h", "--dry-run"} for option in subcommand_args
     ):
-        target = os.path.abspath(os.path.join(cwd, git_c)) if git_c else cwd
         commit_targets.append(target)
 
 if not commit_targets:
@@ -82,6 +51,7 @@ if hook_repo.returncode:
     raise SystemExit
 hook_repo_root = os.path.realpath(hook_repo.stdout.strip())
 
+seen_repositories = set()
 for target in commit_targets:
     repo = subprocess.run(
         ["git", "-C", target, "rev-parse", "--show-toplevel"],
@@ -92,6 +62,9 @@ for target in commit_targets:
     )
     if repo.returncode or os.path.realpath(repo.stdout.strip()) != hook_repo_root:
         continue
+    if hook_repo_root in seen_repositories:
+        continue
+    seen_repositories.add(hook_repo_root)
 
     status = subprocess.run(
         ["git", "-C", hook_repo_root, "status", "--porcelain", "-z", "--untracked-files=all"],

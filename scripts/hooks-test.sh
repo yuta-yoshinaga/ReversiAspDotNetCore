@@ -2,8 +2,11 @@
 set -uo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 shopt -s nullglob
-tests=("$root"/.claude/hooks/*.test.sh)
-if ((${#tests[@]} == 0)); then echo 'hooks-test: no hook tests found' >&2; exit 1; fi
+claude_tests=("$root"/.claude/hooks/*.test.sh)
+agents_tests=("$root"/.agents/hooks/*.test.sh)
+if ((${#claude_tests[@]} == 0)); then echo 'hooks-test: no .claude hook tests found' >&2; exit 1; fi
+if ((${#agents_tests[@]} == 0)); then echo 'hooks-test: no .agents hook tests found' >&2; exit 1; fi
+tests=("${claude_tests[@]}" "${agents_tests[@]}")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 pids=() names=()
