@@ -50,6 +50,8 @@ if check_versions "$TMP" >/dev/null 2>&1; then
 fi
 cp "$ROOT/ReversiAspDotNetCore.Tests/ReversiAspDotNetCore.Tests.csproj" "$TMP/ReversiAspDotNetCore.Tests/"
 digest='0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
-sed -i "s|mcr.microsoft.com/dotnet/sdk:10.0|mcr.microsoft.com/dotnet/sdk:10.0@sha256:$digest|; s|mcr.microsoft.com/dotnet/aspnet:10.0|mcr.microsoft.com/dotnet/aspnet:10.0@sha256:$digest|" "$TMP/Dockerfile"
+sed -i -E "s#^(FROM mcr\\.microsoft\\.com/dotnet/(sdk|aspnet):[0-9]+\\.[0-9]+)(@sha256:[0-9a-f]{64})?#\\1@sha256:$digest#" "$TMP/Dockerfile"
+check_versions "$TMP"
+sed -i -E "s#^(FROM mcr\\.microsoft\\.com/dotnet/(sdk|aspnet):[0-9]+\\.[0-9]+)(@sha256:[0-9a-f]{64})?#\\1@sha256:$digest#" "$TMP/Dockerfile"
 check_versions "$TMP"
 echo 'dotnet versions: ok'
