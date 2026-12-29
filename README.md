@@ -51,6 +51,8 @@ docker run --rm -e PORT=8080 -p 8080:8080 reversiaspdotnetcore
 | `ReversiAspDotNetCore/Model/ReversiPlay.cs` | 対局の進行と CPU |
 | `ReversiAspDotNetCore/wwwroot/` | 画面（HTML、CSS、jQuery）。[reversigo](https://github.com/yuta-yoshinaga/reversigo) と共通で、直すときは reversigo 側を直します |
 
+クラスとメソッドの説明は [API ドキュメント](https://yuta-yoshinaga.github.io/ReversiAspDotNetCore/)にあります。`develop` にマージするたびに更新されます。
+
 ## ほかの言語の版
 
 同じリバーシを、ほかの言語でも作っています。
