@@ -1,0 +1,25 @@
+# 既定値と違う項目だけを書く
+PROJECT_NAME           = "ASP.NET Core リバーシプロジェクト"
+PROJECT_BRIEF          = ReversiAspDotNetCore
+OUTPUT_LANGUAGE        = Japanese-en
+INPUT                  = ../ReversiAspDotNetCore
+STRIP_FROM_PATH        = ../ReversiAspDotNetCore
+FILE_PATTERNS          = *.cs
+RECURSIVE              = YES
+EXCLUDE                = ../ReversiAspDotNetCore/bin \
+                         ../ReversiAspDotNetCore/obj
+OPTIMIZE_OUTPUT_JAVA   = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+SOURCE_BROWSER         = YES
+REFERENCED_BY_RELATION = YES
+GENERATE_LATEX         = NO
+
+# 説明のないクラス、メンバー、引数、戻り値があれば失敗させる
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+
+HAVE_DOT               = YES
+UML_LOOK               = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
