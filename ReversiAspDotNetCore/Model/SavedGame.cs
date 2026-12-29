@@ -8,6 +8,7 @@ namespace ReversiAspDotNetCore
 		public ReversiSetting setting { get; set; }
 		public int curColor { get; set; }
 		public int gameEndSts { get; set; }
+		public int undone { get; set; }
 		public int[] moves { get; set; }
 
 		public static SavedGame From(ReversiPlay play)
@@ -19,7 +20,7 @@ namespace ReversiAspDotNetCore
 				moves.Add(history.point.y);
 				moves.Add(history.point.x);
 			}
-			return new SavedGame { setting = play.mSetting.Clone(), curColor = play.mCurColor, gameEndSts = play.mGameEndSts, moves = moves.ToArray() };
+			return new SavedGame { setting = play.mSetting.Clone(), curColor = play.mCurColor, gameEndSts = play.mGameEndSts, undone = play.mUndone, moves = moves.ToArray() };
 		}
 
 		public ReversiPlay ToPlay()
@@ -30,6 +31,7 @@ namespace ReversiAspDotNetCore
 			play.mReversi.restoreHistory(this.moves ?? new int[0]);
 			play.mCurColor = this.curColor;
 			play.mGameEndSts = this.gameEndSts;
+			play.mUndone = this.undone;
 			play.mPlayLock = 0;
 			return play;
 		}

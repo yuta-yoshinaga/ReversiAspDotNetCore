@@ -155,7 +155,7 @@ namespace ReversiAspDotNetCore.Tests
         }
 
         [Theory]
-        [InlineData("undo")]
+        [InlineData("takeBack")]
         [InlineData("")]
         public async Task ACommandTheServerDoesNotKnowHasNoEvents(string func)
         {

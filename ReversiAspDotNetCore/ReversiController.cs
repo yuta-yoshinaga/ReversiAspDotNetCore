@@ -32,6 +32,7 @@ namespace ReversiAspDotNetCore
             rvPlay.viewMsgDlg = this.ViewMsgDlg;
             rvPlay.gameResult = this.GameResult;
             rvPlay.lastMove = this.LastMove;
+            rvPlay.moves = this.Moves;
             rvPlay.drawSingle = this.DrawSingle;
             rvPlay.curColMsg = this.CurColMsg;
             rvPlay.curStsMsg = this.CurStsMsg;
@@ -121,7 +122,7 @@ namespace ReversiAspDotNetCore
                 return Content(await this.getResJson(rvPlay), "application/json");
             }
 
-            if (func == "reset" || func == "reversiPlay" || func == "redraw")
+            if (func == "reset" || func == "reversiPlay" || func == "redraw" || func == "undo")
             {
                 if (func == "reversiPlay" && (!y.HasValue || !x.HasValue)) return EmptyResponse(StatusCodes.Status400BadRequest);
                 SavedGame savedGame = HttpContext.Session.Get<SavedGame>(SessionKey);
@@ -130,7 +131,12 @@ namespace ReversiAspDotNetCore
                 AttachCallbacks(rvPlay);
                 if (func == "reset") rvPlay.reset();
                 else if (func == "redraw") rvPlay.redraw();
-                else rvPlay.reversiPlay(y.Value, x.Value);
+                else if (func == "undo") rvPlay.undo();
+                else
+                {
+                    rvPlay.reversiPlay(y.Value, x.Value);
+                    rvPlay.sendMoves();
+                }
                 return Content(await this.getResJson(rvPlay), "application/json");
             }
 
@@ -175,6 +181,16 @@ namespace ReversiAspDotNetCore
             funcs.func = "LastMove";
             funcs.param1 = Convert.ToString(y);
             funcs.param2 = Convert.ToString(x);
+            return funcs;
+        }
+
+        [NonAction]
+        public FuncsJson Moves(string moves, bool canUndo)
+        {
+            FuncsJson funcs = new FuncsJson();
+            funcs.func = "Moves";
+            funcs.param1 = moves;
+            funcs.param2 = canUndo ? "1" : "";
             return funcs;
         }
 

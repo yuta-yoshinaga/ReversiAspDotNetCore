@@ -52,7 +52,7 @@ case_release_payload() {
   [[ $(git -C "$TMP/repo" diff-tree --no-commit-id --name-only -r HEAD | sort | tr '\n' ' ') == 'ReversiAspDotNetCore/wwwroot/css/asset.txt ReversiAspDotNetCore/wwwroot/fonts/asset.txt ReversiAspDotNetCore/wwwroot/images/asset.txt ReversiAspDotNetCore/wwwroot/index.html ReversiAspDotNetCore/wwwroot/js/asset.txt ReversiAspDotNetCore/wwwroot/manifest.json scripts/shared-page.version ' ]] || return 1
   [[ $(git -C "$TMP/repo" show HEAD:README.md) == base ]] || return 1
   calls_have 'pr create --base develop --head chore/shared-page --title feat: use the page of reversigo v2.0.0' || return 1
-  grep -Fq "features: ['resume', 'redraw', 'GameResult', 'Type3']" "$TMP/shared-page-pr.md" && grep -Fq '変更した `ReversiAspDotNetCore/wwwroot/` のファイル' "$TMP/shared-page-pr.md" && grep -Fq 'ReversiAspDotNetCore/wwwroot/check-setting.js' "$TMP/shared-page-pr.md"
+  grep -Fq "features: ['resume', 'redraw', 'undo', 'Moves', 'GameResult', 'Type3']" "$TMP/shared-page-pr.md" && grep -Fq '変更した `ReversiAspDotNetCore/wwwroot/` のファイル' "$TMP/shared-page-pr.md" && grep -Fq 'ReversiAspDotNetCore/wwwroot/check-setting.js' "$TMP/shared-page-pr.md"
 }
 case_deleted_payload() {
   setup_repo || return 1
