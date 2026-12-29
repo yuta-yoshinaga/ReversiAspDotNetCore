@@ -11,16 +11,26 @@ using Microsoft.Extensions.Hosting;
 
 namespace ReversiAspDotNetCore
 {
+    /// @brief Web アプリケーションのサービスと要求処理を設定する
     public class Startup
     {
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief		設定を受け取り、Configuration プロパティに保持する
+		///	@param[in]	configuration	アプリケーション設定
+		////////////////////////////////////////////////////////////////////////////////
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
         }
 
+        /// @brief コンストラクターで受け取ったアプリケーション設定
         public IConfiguration Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief		セッション、メモリーキャッシュ、コントローラーをサービスに登録する
+		///	@param[in]	services	サービス登録先
+		////////////////////////////////////////////////////////////////////////////////
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddDistributedMemoryCache();
@@ -34,6 +44,11 @@ namespace ReversiAspDotNetCore
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief		静的ファイル、セッション、コントローラーの要求処理を構成する
+		///	@param[in]	app	HTTP 要求パイプライン
+		///	@param[in]	env	実行環境
+		////////////////////////////////////////////////////////////////////////////////
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())

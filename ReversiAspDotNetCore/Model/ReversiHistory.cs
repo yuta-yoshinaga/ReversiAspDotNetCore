@@ -6,13 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2020 Yuta Yoshinaga. All Rights reserved.
+/// Copyright (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
-///
+/// Released under the MIT License. See the LICENSE file for details.
 ////////////////////////////////////////////////////////////////////////////////
 
 using System;
@@ -35,11 +31,13 @@ namespace ReversiAspDotNetCore
 		#endregion
 
 		#region プロパティ
+		///	@brief	手を打ったマスの座標
 		public ReversiPoint point
 		{
 			get { return _point; }
 			set { _point = value; }
 		}
+		///	@brief	手を打った石の色
 		public int color
 		{
 			get { return _color; }
@@ -50,7 +48,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				ReversiHistory()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -64,7 +61,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リセット
 		///	@fn				void reset()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///

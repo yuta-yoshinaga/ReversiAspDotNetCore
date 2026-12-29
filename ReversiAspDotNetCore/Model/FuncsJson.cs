@@ -6,13 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2020 Yuta Yoshinaga. All Rights reserved.
+/// Copyright (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
-///
+/// Released under the MIT License. See the LICENSE file for details.
 ////////////////////////////////////////////////////////////////////////////////
 
 using System;
@@ -39,31 +35,37 @@ namespace ReversiAspDotNetCore
 		#endregion
 
 		#region プロパティ
+		///	@brief	クライアントで実行する関数名
 		public string func
 		{
 			get { return _func; }
 			set { _func = value; }
 		}
+		///	@brief	関数に渡す 1 番目の値
 		public string param1
 		{
 			get { return _param1; }
 			set { _param1 = value; }
 		}
+		///	@brief	関数に渡す 2 番目の値
 		public string param2
 		{
 			get { return _param2; }
 			set { _param2 = value; }
 		}
+		///	@brief	関数に渡す 3 番目の値
 		public string param3
 		{
 			get { return _param3; }
 			set { _param3 = value; }
 		}
+		///	@brief	関数に渡す 4 番目の値
 		public string param4
 		{
 			get { return _param4; }
 			set { _param4 = value; }
 		}
+		///	@brief	関数に渡す 5 番目の値
 		public string param5
 		{
 			get { return _param5; }
@@ -74,7 +76,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				FuncsJson()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
