@@ -148,6 +148,24 @@ namespace ReversiAspDotNetCore
 		}
 
 		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			対局を始められる設定か調べる
+		///	@fn				bool isValid()
+		///	@return			true : 有効 false : 無効
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public bool isValid()
+		{
+			if (mMode != ReversiConst.DEF_MODE_ONE && mMode != ReversiConst.DEF_MODE_TWO) return false;
+			if (mPlayer != ReversiConst.REVERSI_STS_BLACK && mPlayer != ReversiConst.REVERSI_STS_WHITE) return false;
+			if (mMasuCnt < ReversiConst.DEF_MASU_CNT_6_VAL || mMasuCnt > ReversiConst.DEF_MASU_CNT_MAX_VAL) return false;
+			// 色は画面だけが使う。対局と一緒に保存するので長さを制限する
+			foreach (var color in new[] { mPlayerColor1, mPlayerColor2, mBackGroundColor, mBorderColor }) {
+				if (color != null && Encoding.UTF8.GetByteCount(color) > 64) return false;
+			}
+			return true;
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リセット
 		///	@fn				void reset()
 		///	@return			ありません

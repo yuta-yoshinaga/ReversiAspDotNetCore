@@ -33,6 +33,7 @@ namespace ReversiAspDotNetCore
 		#region デリゲート
 		public delegate FuncsJson ViewMsgDlg(string title , string msg);
 		public delegate FuncsJson GameResult(int winner, int player, int level);
+		public delegate FuncsJson LastMove(int y, int x);
 		public delegate FuncsJson DrawSingle(int y, int x, int sts, int bk, string text);
 		public delegate FuncsJson CurColMsg(string text);
 		public delegate FuncsJson CurStsMsg(string text);
@@ -51,6 +52,7 @@ namespace ReversiAspDotNetCore
 		private int _mPlayLock = 0;								//!< プレイロック
 		private ViewMsgDlg _viewMsgDlg = null;					//!< メッセージコールバック
 		private GameResult _gameResult = null;					//!< ゲーム結果コールバック
+		private LastMove _lastMove = null;						//!< 直前の手コールバック
 		private DrawSingle _drawSingle = null;					//!< 描画コールバック
 		private CurColMsg _curColMsg = null;					//!< 現在の色メッセージコールバック
 		private CurStsMsg _curStsMsg = null;					//!< 現在のステータスメッセージコールバック
@@ -123,6 +125,12 @@ namespace ReversiAspDotNetCore
 		{
 			get { return _gameResult; }
 			set { _gameResult = value; }
+		}
+		[JsonIgnore]
+		public LastMove lastMove
+		{
+			get { return _lastMove; }
+			set { _lastMove = value; }
 		}
 		[JsonIgnore]
 		public DrawSingle drawSingle
@@ -210,6 +218,7 @@ namespace ReversiAspDotNetCore
 						this.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, null);
 					}
 					this.sendDrawMsg(y, x);												// 描画
+					this.LastMoveLocal(y, x);
 					this.drawUpdate(ReversiConst.DEF_ASSIST_OFF);						// その他コマ描画
 					if (this.mReversi.getGameEndSts() == 0) {
 						if (tmpCol == ReversiConst.REVERSI_STS_BLACK) tmpCol = ReversiConst.REVERSI_STS_WHITE;
@@ -320,32 +329,7 @@ namespace ReversiAspDotNetCore
 				var waitTime = this.gameEndAnimExec();					// 終了アニメ実行
 				this.mPlayLock = 1;
 				this.WaitLocal(waitTime);
-				// *** ゲーム終了メッセージ *** //
-				string tmpMsg1, tmpMsg2, msgStr;
-				int blk, whi;
-				blk = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK);
-				whi = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE);
-				tmpMsg1 = "プレイヤー1 = " + blk.ToString() + " プレイヤー2 = " + whi.ToString();
-				if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE) {
-					if (whi == blk) tmpMsg2 = "引き分けです。";
-					else if (whi < blk) {
-						if (this.mCurColor == ReversiConst.REVERSI_STS_BLACK) tmpMsg2 = "あなたの勝ちです。";
-						else tmpMsg2 = "あなたの負けです。";
-					} else {
-						if (this.mCurColor == ReversiConst.REVERSI_STS_WHITE) tmpMsg2 = "あなたの勝ちです。";
-						else tmpMsg2 = "あなたの負けです。";
-					}
-				} else {
-					if (whi == blk) tmpMsg2 = "引き分けです。";
-					else if (whi < blk) tmpMsg2 = "プレイヤー1の勝ちです。";
-					else tmpMsg2 = "プレイヤー2の勝ちです。";
-				}
-				msgStr = tmpMsg1 + tmpMsg2;
-				int winner = whi == blk ? 0 : (whi < blk ? 1 : 2);
-				int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mPlayer : 0;
-				int level = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mType : 0;
-				this.GameResultLocal(winner, player, level);
-				this.ViewMsgDlgLocal("ゲーム終了", msgStr);
+				this.SendGameResult();
 
 				if (this.mSetting.mEndAnim == ReversiConst.DEF_END_ANIM_ON) {
 					// *** メッセージ送信 *** //
@@ -353,6 +337,50 @@ namespace ReversiAspDotNetCore
 					// *** メッセージ送信 *** //
 					this.execMessage(ReversiConst.LC_MSG_CUR_STS, null);
 				}
+			}
+		}
+
+		private void SendGameResult()
+		{
+			string tmpMsg1, tmpMsg2, msgStr;
+			int blk = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK);
+			int whi = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE);
+			tmpMsg1 = "プレイヤー1 = " + blk.ToString() + " プレイヤー2 = " + whi.ToString();
+			if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE) {
+				if (whi == blk) tmpMsg2 = "引き分けです。";
+				else if (whi < blk) {
+					if (this.mCurColor == ReversiConst.REVERSI_STS_BLACK) tmpMsg2 = "あなたの勝ちです。";
+					else tmpMsg2 = "あなたの負けです。";
+				} else {
+					if (this.mCurColor == ReversiConst.REVERSI_STS_WHITE) tmpMsg2 = "あなたの勝ちです。";
+					else tmpMsg2 = "あなたの負けです。";
+				}
+			} else {
+				if (whi == blk) tmpMsg2 = "引き分けです。";
+				else if (whi < blk) tmpMsg2 = "プレイヤー1の勝ちです。";
+				else tmpMsg2 = "プレイヤー2の勝ちです。";
+			}
+			msgStr = tmpMsg1 + tmpMsg2;
+			int winner = whi == blk ? 0 : (whi < blk ? 1 : 2);
+			int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mPlayer : 0;
+			int level = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE ? this.mSetting.mType : 0;
+			this.GameResultLocal(winner, player, level);
+			this.ViewMsgDlgLocal("ゲーム終了", msgStr);
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			対局の描き直し
+		///	@fn				void redraw()
+		///	@return			ありません
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public void redraw()
+		{
+			if (this.mGameEndSts == 0) {
+				this.drawUpdateForcibly(this.mSetting.mAssist);
+			} else {
+				this.drawUpdateForcibly(ReversiConst.DEF_ASSIST_OFF);
+				this.SendGameResult();											// 画面が結果を受け取れなかったときのため
 			}
 		}
 
@@ -619,6 +647,7 @@ namespace ReversiAspDotNetCore
 						if (this.mReversi.setMasuSts(color, setY, setX) == 0) {
 							if (this.mSetting.mType == ReversiConst.DEF_TYPE_HARD) this.mReversi.AnalysisReversi(this.mPassEnaB, this.mPassEnaW);
 							this.sendDrawMsg(setY, setX);							// 描画
+							this.LastMoveLocal(setY, setX);
 							update = 1;
 						}
 					}
@@ -690,6 +719,9 @@ namespace ReversiAspDotNetCore
 				// *** メッセージ送信 *** //
 				this.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, null);
 			}
+			var history = this.mReversi.getHistory(this.mReversi.getHistoryCnt() - 1);
+			if (history == null) this.LastMoveLocal(-1, -1);
+			else this.LastMoveLocal(history.point.y, history.point.x);
 			// *** メッセージ送信 *** //
 			this.execMessage(ReversiConst.LC_MSG_CUR_COL, null);
 			// *** メッセージ送信 *** //
@@ -778,6 +810,7 @@ namespace ReversiAspDotNetCore
 				}
 				// *** メッセージ送信 *** //
 				this.execMessage(ReversiConst.LC_MSG_ERASE_ALL, null);
+				this.LastMoveLocal(-1, -1);
 
 				// *** マス描画 *** //
 				int bCnt2, wCnt2, bEnd, wEnd;
@@ -949,6 +982,11 @@ namespace ReversiAspDotNetCore
 		private void GameResultLocal(int winner, int player, int level)
 		{
 			if(this.gameResult != null) this.mCallbacks.funcs.Add(this.gameResult(winner, player, level));
+		}
+
+		private void LastMoveLocal(int y, int x)
+		{
+			if(this.lastMove != null) this.mCallbacks.funcs.Add(this.lastMove(y, x));
 		}
 
 		////////////////////////////////////////////////////////////////////////////////

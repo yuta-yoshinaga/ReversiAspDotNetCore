@@ -11,39 +11,21 @@ def deny(reason): emit({'hookSpecificOutput':{'hookEventName':'PreToolUse','perm
 spec=importlib.util.spec_from_file_location('shell_segments',parser_path)
 module=importlib.util.module_from_spec(spec)
 try:
-    spec.loader.exec_module(module); segments=module.segments(source)
+    spec.loader.exec_module(module); commands=module.commands(source, os.getcwd())
 except Exception:
     print('{}'); sys.exit(0)
-def git_args(words):
-    i=0
-    while i<len(words) and (words[i] in {'sudo','env','command','exec','nohup','time'} or ('=' in words[i] and not words[i].startswith('-'))): i+=1
-    if i>=len(words) or os.path.basename(words[i])!='git': return None
-    args=words[i+1:]; git_c=None
-    while args and args[0].startswith('-'):
-        opt=args[0]
-        if opt=='-C' and len(args)>1: git_c=os.path.join(git_c or '',args[1])
-        if opt in {'-C','-c','--git-dir','--work-tree','--namespace','--exec-path'} and len(args)>1: args=args[2:]
-        else: args=args[1:]
-    return args, git_c
-commits=[]; prior_mutator=False; cwd=os.getcwd()
+commits=[]; prior_mutator=False
 mutators={'add','rm','mv','apply','cherry-pick','merge','rebase','reset','read-tree','checkout','restore'}
-for words in segments:
-    if not words: continue
-    if os.path.basename(words[0])=='cd' and len(words)>1:
-        dest=os.path.abspath(os.path.join(cwd,os.path.expanduser(words[1])))
-        if os.path.isdir(dest): cwd=dest
-        continue
-    parsed=git_args(words)
-    if not parsed: continue
-    args, git_c=parsed
-    if not args: continue
-    op=args[0]
+for name, words, directory in commands:
+    if name != 'git': continue
+    root, op, args = module.git_call(words, directory)
+    if not op: continue
     if op in mutators: prior_mutator=True
     if op!='commit': continue
-    commits.append((args[1:],git_c,prior_mutator,cwd))
+    commits.append((args,root,prior_mutator))
 if not commits: print('{}'); sys.exit(0)
 # Analyze each commit command; any deny blocks the tool call.
-for a,git_c,mutated,base in commits:
+for a,root,mutated in commits:
     allow_empty=False; all_changes=False; pathspec=False; j=0; after=False
     while j<len(a):
         x=a[j]
@@ -55,7 +37,6 @@ for a,git_c,mutated,base in commits:
         if x.startswith('--message=') or x.startswith('--author=') or x.startswith('--date=') or x.startswith('--file='): j+=1; continue
         if not x.startswith('-'): pathspec=True
         j+=1
-    root=os.path.abspath(os.path.join(base,git_c)) if git_c else base
     if not allow_empty and not pathspec and not mutated:
         result=subprocess.run(['git','-C',root,'diff','--cached','--name-only'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         if result.returncode==0 and not result.stdout.strip():

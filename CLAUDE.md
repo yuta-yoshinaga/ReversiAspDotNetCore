@@ -32,10 +32,12 @@ make hooks-test
 
 ## Architecture
 
-- `ReversiController.cs`: the page sends every operation (`setSetting`, `reset`, `reversiPlay`) as a form to `POST /FrontController`. With no game the response is 409, invalid settings return 400, and requests from other sites return 403.
+- `ReversiController.cs`: the page sends every operation (`setSetting`, `reset`, `reversiPlay`, `resume`, `redraw`) as a form to `POST /FrontController`. With no game the response is 409, invalid settings return 400, and requests from other sites return 403.
 - `ReversiAspDotNetCore/Model/` contains game state and rules (`ReversiPlay`, `MyReversi`, and `ReversiAnz`), settings, board points and history, constants, and JSON callback/response types.
+- A session stores only the settings and the moves (`SavedGame`), and the board is rebuilt from them for each command. State added to `ReversiPlay` or `MyReversi` must be restored by `SavedGame.ToPlay()`.
 - `Startup.cs` configures session storage with a 30 minute `IdleTimeout` and serves static files with `Cache-Control: no-cache`.
-- `ReversiAspDotNetCore/wwwroot/` is a copy of reversigo's `public/`. Make page changes in reversigo, then update this directory with `scripts/shared-page.sh sync <tag>`. The version is recorded in `scripts/shared-page.version`. The only page file specific to this repository is `check-setting.js`. The page uses `dialect: 'legacy'` for the older response format and supports only the `GameResult` feature.
+- Hook command reading is centralized in `.claude/hooks/lib/shell_segments.py` `commands()`. That parser and the two git guards are copies from reversigo; make hook changes in reversigo first.
+- `ReversiAspDotNetCore/wwwroot/` is a copy of reversigo's `public/`. Make page changes in reversigo, then update this directory with `scripts/shared-page.sh sync <tag>`. The version is recorded in `scripts/shared-page.version`. The only page file specific to this repository is `check-setting.js`. The page uses `dialect: 'legacy'` for the older response format and supports the `resume`, `redraw`, and `GameResult` features.
 
 ## Testing
 
@@ -57,6 +59,7 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 - Pushing to `master` triggers `release-tag.yml`, which creates a version tag and a GitHub Release.
 - `develop` deploys to the dev URL and `master` deploys to the production URL; both URLs are listed in README.md.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
+- Renovate (`renovate.json`) opens dependency updates against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, seven days after a release at the earliest, and never merges. Dependabot opens only security fixes. No pull request check tries the "release actions" group. New .NET versions are held because `TargetFramework`, both images in `Dockerfile`, and `scripts/dotnet.sh` must change together; the Dependency Dashboard issue lists them.
 
 ## Commit message format
 

@@ -70,7 +70,7 @@ import sys
 
 source = pathlib.Path(sys.argv[1]).read_bytes()
 replacements = [
-    (b"        Reversi.start('#reversi');", b"        Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['GameResult'] });"),
+    (b"        Reversi.start('#reversi');", b"        Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'GameResult'] });"),
     (b'    <script src="./js/func.js"></script>', b'    <script src="./js/func.js"></script>\n    <script src="./check-setting.js"></script>'),
     (b'    <meta property="og:image" content="https://reversigo.onrender.com/images/preview.png">', b'    <meta property="og:image" content="https://reversiaspdotnetcore.onrender.com/images/preview.png">'),
 ]

@@ -32,7 +32,7 @@ function check(saved) {
 const checked = (setting) => JSON.parse(check(JSON.stringify(setting)));
 
 // The script runs before the page starts, and the page speaks the names of this server.
-const start = "Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['GameResult'] });";
+const start = "Reversi.start('#reversi', { storage: 'aspdotnetcore', dialect: 'legacy', features: ['resume', 'redraw', 'GameResult'] });";
 assert.equal(html.split('Reversi.start(').length, 2);
 assert.ok(html.includes(start));
 assert.ok(html.indexOf('./js/func.js') < html.indexOf('./check-setting.js'));

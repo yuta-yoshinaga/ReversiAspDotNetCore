@@ -100,6 +100,10 @@ namespace ReversiAspDotNetCore.Tests
         [InlineData("{\"mMasuCnt\":-1}")]
         [InlineData("{\"mMasuCnt\":5}")]
         [InlineData("{\"mMasuCnt\":21}")]
+        [InlineData("{\"mMode\":-1}")]
+        [InlineData("{\"mMode\":2}")]
+        [InlineData("{\"mPlayer\":0}")]
+        [InlineData("{\"mPlayer\":3}")]
         public async Task SettingsThatAreNotValidLeaveTheGameAsItIs(string para)
         {
             using var player = NewPlayer();
@@ -109,6 +113,23 @@ namespace ReversiAspDotNetCore.Tests
             await AssertNoEvents(HttpStatusCode.BadRequest, await Send(player, "setSetting", para));
 
             Assert.True(await Refused(await Send(player, "reversiPlay", y: "2", x: "4")));
+        }
+
+        // The limit is 64 bytes in UTF-8. The game keeps the colors, but only the page uses them.
+        [Theory]
+        [InlineData("mPlayerColor1")]
+        [InlineData("mPlayerColor2")]
+        [InlineData("mBackGroundColor")]
+        [InlineData("mBorderColor")]
+        public async Task AColorIsAShortText(string name)
+        {
+            using var player = NewPlayer();
+            string With(string color) => $"{{\"mMode\":1,\"{name}\":{JsonConvert.ToString(color)}}}";
+
+            await Stones(await Send(player, "setSetting", With(null)));
+            await Stones(await Send(player, "setSetting", With(new string('a', 64))));
+            await AssertNoEvents(HttpStatusCode.BadRequest, await Send(player, "setSetting", With(new string('a', 65))));
+            await AssertNoEvents(HttpStatusCode.BadRequest, await Send(player, "setSetting", With(new string('\u3042', 22))));
         }
 
         [Theory]
@@ -210,7 +231,7 @@ namespace ReversiAspDotNetCore.Tests
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { Session = session } },
             };
-            ReversiPlay Saved() => JsonConvert.DeserializeObject<ReversiPlay>(Encoding.UTF8.GetString(session.Saved.Values.Single()));
+            ReversiPlay Saved() => JsonConvert.DeserializeObject<SavedGame>(Encoding.UTF8.GetString(session.Saved.Values.Single())).ToPlay();
 
             await controller.FrontController("setSetting", TwoPlayers, null, null);
             Assert.Equal(1, Saved().mSetting.mMode);
