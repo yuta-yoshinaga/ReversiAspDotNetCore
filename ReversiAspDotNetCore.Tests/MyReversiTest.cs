@@ -100,6 +100,21 @@ namespace ReversiAspDotNetCore.Tests
         }
 
         [Fact]
+        public void RestoreHistoryRebuildsTheBoardAndPreviousBoard()
+        {
+            var game = NewGame();
+
+            game.restoreHistory(new[] { Black, 2, 4, White, 2, 3 });
+
+            Assert.Equal(2, game.getHistoryCnt());
+            Assert.Equal(White, game.getHistory(1).color);
+            Assert.Equal(2, game.getHistory(1).point.y);
+            Assert.Equal(3, game.getHistory(1).point.x);
+            Assert.Equal(White, game.getMasuSts(2, 3));
+            Assert.Equal(Black, game.getMasuStsOld(2, 4));
+        }
+
+        [Fact]
         public void HistoryRecordsEachMove()
         {
             var game = NewGame();
