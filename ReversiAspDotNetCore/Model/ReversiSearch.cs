@@ -237,7 +237,7 @@ namespace ReversiAspDotNetCore
 			return difference;
 		}
 		[MethodImpl(Hot)]
-		private bool CanMove(int color)
+		public bool CanMove(int color)
 		{
 			for (var i = 0; i < squares.Length; i++) if (board[squares[i].At] == 0 && Legal(squares[i].At, color)) return true;
 			return false;
