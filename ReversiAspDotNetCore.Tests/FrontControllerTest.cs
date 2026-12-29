@@ -231,7 +231,7 @@ namespace ReversiAspDotNetCore.Tests
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { Session = session } },
             };
-            ReversiPlay Saved() => JsonConvert.DeserializeObject<ReversiPlay>(Encoding.UTF8.GetString(session.Saved.Values.Single()));
+            ReversiPlay Saved() => JsonConvert.DeserializeObject<SavedGame>(Encoding.UTF8.GetString(session.Saved.Values.Single())).ToPlay();
 
             await controller.FrontController("setSetting", TwoPlayers, null, null);
             Assert.Equal(1, Saved().mSetting.mMode);

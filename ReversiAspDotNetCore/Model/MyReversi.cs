@@ -1278,6 +1278,30 @@ namespace ReversiAspDotNetCore
 		}
 
 		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			履歴から盤を復元
+		///	@fn				void restoreHistory(int[] moves)
+		///	@param[in]		int[] moves		手の一覧 (1 手につき 色, y, x)
+		///	@return			ありません
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public void restoreHistory(int[] moves)
+		{
+			this.reset();
+			for (var i = 0; i < moves.Length; i += 3) {
+				var history = this.mMasuHist[this.mMasuHistCur++];
+				history.color = moves[i];
+				history.point.y = moves[i + 1];
+				history.point.x = moves[i + 2];
+				Array.Copy(this.mMasuSts, this.mMasuStsOld, this.mMasuSts.Length);
+				this.mMasuSts[history.point.y,history.point.x] = history.color;
+				this.revMasuSts(history.color, history.point.y, history.point.x);
+			}
+			// 置ける場所は最後の盤だけで決まるので、1 手ごとには調べない
+			this.makeMasuSts(ReversiConst.REVERSI_STS_BLACK);
+			this.makeMasuSts(ReversiConst.REVERSI_STS_WHITE);
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			ポイント座標解析取得
 		///	@fn				ReversiAnz getPointAnz(int color, int y, int x)
 		///	@param[in]		int color		コマ色
