@@ -58,7 +58,7 @@ namespace ReversiAspDotNetCore
 		private CurStsMsg _curStsMsg = null;					//!< 現在のステータスメッセージコールバック
 		private Wait _wait = null;                              //!< ウェイトコールバック
 		[JsonIgnore]
-		private System.Random r = new System.Random();			//!< 乱数
+		private readonly System.Random r;						//!< 乱数
 		private CallbacksJson _mCallbacks = null;				//!< コールバック
 		#endregion
 
@@ -166,8 +166,20 @@ namespace ReversiAspDotNetCore
 		///	@date			2020.07.27
 		///
 		////////////////////////////////////////////////////////////////////////////////
-		public ReversiPlay()
+		public ReversiPlay() : this(new System.Random())
 		{
+		}
+
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			コンストラクタ
+		///	@fn				ReversiPlay(System.Random random)
+		///	@param[in]		System.Random random	CPUの手を選ぶ乱数 (試験では決まった値を返すものを渡す)
+		///	@return			ありません
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public ReversiPlay(System.Random random)
+		{
+			this.r			= random;
 			this.mReversi	= new MyReversi(ReversiConst.DEF_MASU_CNT_MAX_VAL, ReversiConst.DEF_MASU_CNT_MAX_VAL);
 			this.mSetting	= new ReversiSetting();
 			this.mCpu		= new ReversiPoint[ReversiConst.DEF_MASU_CNT_MAX_VAL * ReversiConst.DEF_MASU_CNT_MAX_VAL];
