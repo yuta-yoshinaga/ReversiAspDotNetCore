@@ -47,13 +47,25 @@ shapes=(
 )
 for shape in "${shapes[@]}"; do
   expect deny bulk-add-guard "${shape//%s/git add -A}"
-  expect deny commit-sanity "${shape//%s/git commit -m x}"
+  if [[ $shape == $'bash <<\'X\'\n%s\nX' ]]; then
+    # The shared hook skips the empty-commit check when an unknown command may stage files.
+    expect pass commit-sanity "${shape//%s/git commit -m x}"
+  else
+    expect deny commit-sanity "${shape//%s/git commit -m x}"
+  fi
+  expect deny commit-sanity "${shape//%s/git commit -am x}"
   expect deny csharp-build-guard "${shape//%s/git commit -m x}"
   # The same shapes around a harmless command.
   expect pass bulk-add-guard "${shape//%s/git add a.cs}"
   expect pass commit-sanity "${shape//%s/git status}"
   expect pass csharp-build-guard "${shape//%s/git status}"
 done
+
+printf '<<<<<<< x\n' >"$R/.guard-shapes-conflict.tmp"
+git -C "$R" add .guard-shapes-conflict.tmp
+expect deny commit-sanity $'bash <<\'X\'\ngit commit -m x\nX'
+git -C "$R" rm -q --cached .guard-shapes-conflict.tmp
+rm -f "$R/.guard-shapes-conflict.tmp"
 
 for guard in bulk-add-guard commit-sanity csharp-build-guard; do
   expect pass "$guard" 'grep -rn "git add -A; git commit -m x" .'
@@ -64,7 +76,8 @@ done
 expect pass csharp-build-guard "cd '$TMP/other' && git commit -m x"
 expect pass csharp-build-guard "(cd '$TMP/other' && git commit -m x)"
 expect deny csharp-build-guard "(cd '$TMP/other' && ls); git commit -m x"
-expect deny commit-sanity "cd '$TMP/other' && git commit -m x"
+# The shared hook only looks at this repository and its worktrees.
+expect pass commit-sanity "cd '$TMP/other' && git commit -m x"
 expect pass commit-sanity 'git add a.cs && timeout 60 git commit -m x'
 expect pass commit-sanity 'git add a.cs && out="$(git commit -m x)"'
 

@@ -20,6 +20,7 @@ bash scripts/test.sh
 bash .claude/skills/coverage-gate/scripts/coverage-gate.sh
 bash scripts/hooks-test.sh
 scripts/shared-page.sh check # requires network access
+scripts/shared-hooks.sh check # requires network access
 docker build -t reversiaspdotnetcore .
 scripts/smoke-image.sh reversiaspdotnetcore
 make build
@@ -37,7 +38,7 @@ make hooks-test
 - A session stores only the settings and the moves (`SavedGame`), and the board is rebuilt from them for each command. State added to `ReversiPlay` or `MyReversi` must be restored by `SavedGame.ToPlay()`.
 - An unfinished game is also stored in the `reversi-game` cookie and read only when the server has no game. `GameCookie.Decode` distrusts the value and replays every move to validate it. When changing cookie fields, use a new format number and continue reading earlier formats. Add any setting or state that affects a game to the cookie too.
 - `Startup.cs` configures session storage with a 30 minute `IdleTimeout` and serves static files with `Cache-Control: no-cache`.
-- Hook command reading is centralized in `.claude/hooks/lib/shell_segments.py` `commands()`. That parser and the two git guards are copies from reversigo; make hook changes in reversigo first.
+- Hook command reading is centralized in `.claude/hooks/lib/shell_segments.py` `commands()`. The files in `.claude/hooks/shared-hooks.manifest` are copies from go_trumpcards at the commit in `scripts/shared-hooks.conf`: make changes in go_trumpcards first, then run `scripts/shared-hooks.sh sync <commit>` with a commit of its `develop`. CI fails when a copy differs. `csharp-build-guard.sh` is specific to this repository.
 - `ReversiAspDotNetCore/wwwroot/` is a copy of reversigo's `public/`. Make page changes in reversigo, then update this directory with `scripts/shared-page.sh sync <tag>`. The version is recorded in `scripts/shared-page.version`. The only page file specific to this repository is `check-setting.js`. The page uses `dialect: 'legacy'` for the older response format and supports the `resume`, `redraw`, `undo`, `Moves`, `GameResult`, and `Type3` features.
 - `.github/workflows/api-docs.yml` generates the API documentation from the comments with `Doxygen/Doxyfile.doxy` and publishes it to https://yuta-yoshinaga.github.io/ReversiAspDotNetCore/ on every push to `develop`. Pull requests only generate it. A class, member, parameter, or return value without a description makes the generation fail. Do not commit `Doxygen/html/`.
 - `ReversiSearch` is a port of reversigo's `internal/domain/ReversiSearch.go`, used by the levels 3 (fairly strong) and 2 (strong). Its budget counts the squares it looks at, not time. The tests compare its moves with those of reversigo in `ReversiAspDotNetCore.Tests/TestData/search-moves.txt`, so change both together.
@@ -69,7 +70,7 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 
 ## Commit message format
 
-Use Conventional Commits: `<type>[optional scope]: <description>`. Use a lowercase imperative description without a trailing period. Common types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, and `chore`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+Use Conventional Commits: `<type>[optional scope]: <description>`. Use a lowercase imperative description without a trailing period. Common types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, and `chore`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer. The hooks refuse `git commit -a`, `-p`, `--interactive`, and a commit with paths: add the files with `git add <file>` first.
 
 ## Core principles
 
