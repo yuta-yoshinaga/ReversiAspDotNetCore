@@ -205,5 +205,25 @@ namespace ReversiAspDotNetCore
 		{
 			return (ReversiSetting)MemberwiseClone();
 		}
+
+		////////////////////////////////////////////////////////////////////////////////
+		///	@brief			ゲームスピードからインターバルを決める
+		///	@fn				void setInterVal()
+		///	@return			ありません
+		///
+		////////////////////////////////////////////////////////////////////////////////
+		public void setInterVal()
+		{
+			if (this.mGameSpd == ReversiConst.DEF_GAME_SPD_FAST) {
+				this.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_FAST_VAL;				// 描画のインターバル(msec)
+				this.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_FAST_VAL2;			// CPU対戦時のインターバル(msec)
+			} else if (this.mGameSpd == ReversiConst.DEF_GAME_SPD_MID) {
+				this.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL;
+				this.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;
+			} else {
+				this.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_SLOW_VAL;
+				this.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_SLOW_VAL2;
+			}
+		}
 	}
 }

@@ -730,16 +730,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		public void reset()
 		{
-			if (this.mSetting.mGameSpd == ReversiConst.DEF_GAME_SPD_FAST) {
-				this.mSetting.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_FAST_VAL;					// 描画のインターバル(msec)
-				this.mSetting.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_FAST_VAL2;					// CPU対戦時のインターバル(msec)
-			} else if (this.mSetting.mGameSpd == ReversiConst.DEF_GAME_SPD_MID) {
-				this.mSetting.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL;					// 描画のインターバル(msec)
-				this.mSetting.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;					// CPU対戦時のインターバル(msec)
-			} else {
-				this.mSetting.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_SLOW_VAL;					// 描画のインターバル(msec)
-				this.mSetting.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_SLOW_VAL2;					// CPU対戦時のインターバル(msec)
-			}
+			this.mSetting.setInterVal();
 
 			this.mCurColor = this.mSetting.mPlayer;
 			if (this.mSetting.mMode == ReversiConst.DEF_MODE_TWO) this.mCurColor = ReversiConst.REVERSI_STS_BLACK;

@@ -45,10 +45,31 @@ namespace ReversiAspDotNetCore
             ResJson resJson = new ResJson();
             resJson.auth = "[SUCCESS]";
             resJson.callbacks = rvPlay.mCallbacks;
-            HttpContext.Session.Set<SavedGame>(SessionKey, SavedGame.From(rvPlay));
+            var savedGame = SavedGame.From(rvPlay);
+            HttpContext.Session.Set<SavedGame>(SessionKey, savedGame);
+            var cookieOptions = new CookieOptions {
+                Path = "/FrontController",
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                IsEssential = true,
+                Secure = Request.IsHttps || string.Equals(Request.Headers["X-Forwarded-Proto"].ToString(), "https", StringComparison.OrdinalIgnoreCase),
+            };
+            var cookie = GameCookie.Encode(savedGame);
+            if (cookie == null) Response.Cookies.Delete("reversi-game", cookieOptions);
+            else {
+                cookieOptions.MaxAge = TimeSpan.FromDays(30);
+                Response.Cookies.Append("reversi-game", cookie, cookieOptions);
+            }
             // 応答の後に保存されると、すぐ次の要求が古い盤面を読むため、先に確定する
             await HttpContext.Session.CommitAsync();
             return Newtonsoft.Json.JsonConvert.SerializeObject(resJson);
+        }
+
+        private SavedGame LoadGame()
+        {
+            var savedGame = HttpContext.Session.Get<SavedGame>(SessionKey);
+            if (savedGame != default) return savedGame;
+            return Request.Cookies.TryGetValue("reversi-game", out var value) ? GameCookie.Decode(value) : null;
         }
 
         private IActionResult EmptyResponse(int statusCode)
@@ -96,7 +117,7 @@ namespace ReversiAspDotNetCore
                 if (!TryParseSetting(para, out var setting))
                     return EmptyResponse(StatusCodes.Status400BadRequest);
 
-                SavedGame savedGame = HttpContext.Session.Get<SavedGame>(SessionKey);
+                SavedGame savedGame = LoadGame();
                 if (func == "resume" && savedGame != default)
                 {
                     ReversiPlay savedPlay = savedGame.ToPlay();
@@ -125,7 +146,7 @@ namespace ReversiAspDotNetCore
             if (func == "reset" || func == "reversiPlay" || func == "redraw" || func == "undo")
             {
                 if (func == "reversiPlay" && (!y.HasValue || !x.HasValue)) return EmptyResponse(StatusCodes.Status400BadRequest);
-                SavedGame savedGame = HttpContext.Session.Get<SavedGame>(SessionKey);
+                SavedGame savedGame = LoadGame();
                 if (savedGame == default) return EmptyResponse(StatusCodes.Status409Conflict);
                 ReversiPlay rvPlay = savedGame.ToPlay();
                 AttachCallbacks(rvPlay);
