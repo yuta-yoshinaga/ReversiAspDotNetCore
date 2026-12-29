@@ -18,6 +18,8 @@ case "$1" in
     if [[ ${EXEC_FAIL:-0} == 1 ]]; then exit 1; fi
     echo "${FAKE_UID:-1654}"
     ;;
+  stop) exit 0 ;;
+  inspect) echo "${FAKE_EXIT_CODE:-0}" ;;
   rm) exit 0 ;;
   *) exit 2 ;;
 esac
@@ -74,4 +76,9 @@ PATH="$TMP/bin:$PATH" EXEC_FAIL=1 bash "$ROOT/scripts/smoke-image.sh" sample-ima
 [[ $rc == 1 ]]
 grep -q 'smoke-image: could not determine container user ID' "$TMP/exec-failure-out"
 [[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 4 ]]
+rc=0
+PATH="$TMP/bin:$PATH" FAKE_EXIT_CODE=137 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/stop-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q 'smoke-image: server did not stop cleanly: exit code 137' "$TMP/stop-out"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 5 ]]
 echo 'smoke-image: test ok'
