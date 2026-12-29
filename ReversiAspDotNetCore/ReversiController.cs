@@ -94,7 +94,7 @@ namespace ReversiAspDotNetCore
                     var json = JToken.Parse(para);
                     if (json.Type != JTokenType.Object) return EmptyResponse(StatusCodes.Status400BadRequest);
                     setting = json.ToObject<ReversiSetting>();
-                    if (setting == null || setting.mMasuCnt < 6 || setting.mMasuCnt > ReversiConst.DEF_MASU_CNT_MAX_VAL)
+                    if (setting == null || !setting.isValid())
                         return EmptyResponse(StatusCodes.Status400BadRequest);
                 }
                 catch (JsonException)
