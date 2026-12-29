@@ -26,7 +26,7 @@ versions = [
     require(r"<TargetFramework>net([0-9]+\.[0-9]+)</TargetFramework>", app, "application TargetFramework"),
     require(r"<TargetFramework>net([0-9]+\.[0-9]+)</TargetFramework>", tests, "test TargetFramework"),
 ]
-images = re.findall(r"^FROM mcr\.microsoft\.com/dotnet/(?:aspnet|sdk):([0-9]+\.[0-9]+)(?:\s|$)", dockerfile, re.MULTILINE)
+images = re.findall(r"^FROM mcr\.microsoft\.com/dotnet/(?:aspnet|sdk):([0-9]+\.[0-9]+)(?:@sha256:[0-9a-f]{64})?(?:\s|$)", dockerfile, re.MULTILINE)
 if len(images) != 2:
     raise SystemExit("FAIL: expected both Docker .NET images")
 versions.extend(images)
@@ -48,4 +48,8 @@ if check_versions "$TMP" >/dev/null 2>&1; then
   echo 'FAIL: inconsistent copied project version was accepted'
   exit 1
 fi
+cp "$ROOT/ReversiAspDotNetCore.Tests/ReversiAspDotNetCore.Tests.csproj" "$TMP/ReversiAspDotNetCore.Tests/"
+digest='0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+sed -i "s|mcr.microsoft.com/dotnet/sdk:10.0|mcr.microsoft.com/dotnet/sdk:10.0@sha256:$digest|; s|mcr.microsoft.com/dotnet/aspnet:10.0|mcr.microsoft.com/dotnet/aspnet:10.0@sha256:$digest|" "$TMP/Dockerfile"
+check_versions "$TMP"
 echo 'dotnet versions: ok'
