@@ -1,32 +1,15 @@
-#See https://aka.ms/containerfastmode to understand how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-WORKDIR /app
-EXPOSE 80
-EXPOSE 443
-
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /src
-#-- For heroku-container modification -- START
-#COPY ReversiAspDotNetCore/ReversiAspDotNetCore.csproj ReversiAspDotNetCore/
-#RUN dotnet restore "ReversiAspDotNetCore/ReversiAspDotNetCore.csproj"
-#COPY . .
-#WORKDIR "/src/ReversiAspDotNetCore"
-COPY ["ReversiAspDotNetCore/ReversiAspDotNetCore.csproj", "ReversiAspDotNetCore/"]
-RUN dotnet restore "ReversiAspDotNetCore/ReversiAspDotNetCore.csproj"
-WORKDIR "/src/ReversiAspDotNetCore"
-COPY ReversiAspDotNetCore .
-#-- For heroku-container modification -- END
-RUN dotnet build "ReversiAspDotNetCore.csproj" -c Release -o /app/build
+WORKDIR /src/ReversiAspDotNetCore
+COPY ReversiAspDotNetCore/ReversiAspDotNetCore.csproj ./
+RUN dotnet restore
+COPY ReversiAspDotNetCore/ ./
+RUN dotnet publish -c Release --no-restore -o /app/publish
 
-FROM build AS publish
-RUN dotnet publish "ReversiAspDotNetCore.csproj" -c Release -o /app/publish
-
-FROM base AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
+ENV PORT=8080
+EXPOSE 8080
 USER $APP_UID
-#-- For heroku-container modification -- START
-#ENTRYPOINT ["dotnet", "ReversiAspDotNetCore.dll"]
-CMD ASPNETCORE_URLS=http://*:$PORT dotnet ReversiAspDotNetCore.dll
-#-- For heroku-container modification -- END
+# exec がないと sh が停止の合図を受け取り、サーバーは強制終了される
+CMD ["sh", "-c", "ASPNETCORE_URLS=http://*:$PORT exec dotnet ReversiAspDotNetCore.dll"]

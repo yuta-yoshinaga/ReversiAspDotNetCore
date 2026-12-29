@@ -4,6 +4,7 @@ services:
   reversiaspdotnetcore:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - PORT=80
       - ASPNETCORE_URLS=https://+:443;http://+:80
     ports:
       - "80"

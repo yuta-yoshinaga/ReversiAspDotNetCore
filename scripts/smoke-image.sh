@@ -84,4 +84,8 @@ PY
 then
   fail 'move response check failed'
 fi
+# サーバーが停止の合図 (SIGTERM) を受け取れないと、待ち時間の後に強制終了され、終了コードが 137 になる
+docker stop -t 10 "$container" >/dev/null || fail 'docker stop failed'
+code=$(docker inspect -f '{{.State.ExitCode}}' "$container") || fail 'could not determine exit code'
+[[ $code == 0 ]] || fail "server did not stop cleanly: exit code $code"
 echo 'smoke-image: ok'
