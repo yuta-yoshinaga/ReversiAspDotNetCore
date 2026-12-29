@@ -58,6 +58,7 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 - Pushing to `master` triggers `release-tag.yml`, which creates a version tag and a GitHub Release.
 - `develop` deploys to the dev URL and `master` deploys to the production URL; both URLs are listed in README.md.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
+- Renovate (`renovate.json`) opens dependency updates against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, seven days after a release at the earliest, and never merges. Dependabot opens only security fixes. No pull request check tries the "release actions" group. New .NET versions are held because `TargetFramework`, both images in `Dockerfile`, and `scripts/dotnet.sh` must change together; nothing reports them.
 
 ## Commit message format
 
