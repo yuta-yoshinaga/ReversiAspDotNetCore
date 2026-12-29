@@ -6,12 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2020 Yuta Yoshinaga. All Rights reserved.
+/// Copyright (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
+/// Released under the MIT License. See the LICENSE file for details.
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -49,81 +46,97 @@ namespace ReversiAspDotNetCore
 		#endregion
 
 		#region プロパティ
+		///	@brief	マスの状態
 		public int[,] mMasuSts
 		{
 			get { return _mMasuSts; }
 			set { _mMasuSts = value; }
 		}
+		///	@brief	以前のマスの状態
 		public int[,] mMasuStsOld
 		{
 			get { return _mMasuStsOld; }
 			set { _mMasuStsOld = value; }
 		}
+		///	@brief	黒が置ける場所
 		public int[,] mMasuStsEnaB
 		{
 			get { return _mMasuStsEnaB; }
 			set { _mMasuStsEnaB = value; }
 		}
+		///	@brief	黒が各場所に置いたときに獲得するコマ数
 		public int[,] mMasuStsCntB
 		{
 			get { return _mMasuStsCntB; }
 			set { _mMasuStsCntB = value; }
 		}
+		///	@brief	黒が置ける場所の座標一覧
 		public ReversiPoint[] mMasuPointB
 		{
 			get { return _mMasuPointB; }
 			set { _mMasuPointB = value; }
 		}
+		///	@brief	黒が置ける場所の数
 		public int mMasuPointCntB
 		{
 			get { return _mMasuPointCntB; }
 			set { _mMasuPointCntB = value; }
 		}
+		///	@brief	黒コマ数
 		public int mMasuBetCntB
 		{
 			get { return _mMasuBetCntB; }
 			set { _mMasuBetCntB = value; }
 		}
+		///	@brief	白が置ける場所
 		public int[,] mMasuStsEnaW
 		{
 			get { return _mMasuStsEnaW; }
 			set { _mMasuStsEnaW = value; }
 		}
+		///	@brief	白が各場所に置いたときに獲得するコマ数
 		public int[,] mMasuStsCntW
 		{
 			get { return _mMasuStsCntW; }
 			set { _mMasuStsCntW = value; }
 		}
+		///	@brief	白が置ける場所の座標一覧
 		public ReversiPoint[] mMasuPointW
 		{
 			get { return _mMasuPointW; }
 			set { _mMasuPointW = value; }
 		}
+		///	@brief	白が置ける場所の数
 		public int mMasuPointCntW
 		{
 			get { return _mMasuPointCntW; }
 			set { _mMasuPointCntW = value; }
 		}
+		///	@brief	白コマ数
 		public int mMasuBetCntW
 		{
 			get { return _mMasuBetCntW; }
 			set { _mMasuBetCntW = value; }
 		}
+		///	@brief	盤の縦横マス数
 		public int mMasuCnt
 		{
 			get { return _mMasuCnt; }
 			set { _mMasuCnt = value; }
 		}
+		///	@brief	盤配列の縦横最大マス数
 		public int mMasuCntMax
 		{
 			get { return _mMasuCntMax; }
 			set { _mMasuCntMax = value; }
 		}
+		///	@brief	現在の履歴位置
 		public int mMasuHistCur
 		{
 			get { return _mMasuHistCur; }
 			set { _mMasuHistCur = value; }
 		}
+		///	@brief	着手履歴
 		public ReversiHistory[] mMasuHist
 		{
 			get { return _mMasuHist; }
@@ -134,9 +147,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				MyReversi(int masuCnt, int masuMax)
-		///	@param[in]		int masuCnt		縦横マス数
-		///	@param[in]		int masuMax		縦横マス最大数
-		///	@return			ありません
+		///	@param[in]		masuCnt		縦横マス数
+		///	@param[in]		masuMax		縦横マス最大数
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -203,7 +215,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リセット
 		///	@fn				void reset()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -228,7 +239,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			各コマの置ける場所等のステータス作成
 		///	@fn				int makeMasuSts(int color)
-		///	@param[in]		int color		ステータスを作成するコマ
+		///	@param[in]		color		ステータスを作成するコマ
 		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -432,10 +443,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コマをひっくり返す
 		///	@fn				void revMasuSts(int color, int y, int x)
-		///	@param[in]		int color		ひっくり返す元コマ
-		///	@param[in]		int y			ひっくり返す元コマのY座標
-		///	@param[in]		int x			ひっくり返す元コマのX座標
-		///	@return			ありません
+		///	@param[in]		color		ひっくり返す元コマ
+		///	@param[in]		y			ひっくり返す元コマのY座標
+		///	@param[in]		x			ひっくり返す元コマのX座標
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -608,9 +618,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			パラメーター範囲チェック
 		///	@fn				int checkPara(int para, int min, int max)
-		///	@param[in]		int para 	チェックパラメーター
-		///	@param[in]		int min		パラメーター最小値
-		///	@param[in]		int max		パラメーター最大値
+		///	@param[in]		para 	チェックパラメーター
+		///	@param[in]		min		パラメーター最小値
+		///	@param[in]		max		パラメーター最大値
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -626,8 +636,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			マスステータスを取得
 		///	@fn				int getMasuSts(int y, int x)
-		///	@param[in]		int y			取得するマスのY座標
-		///	@param[in]		int x			取得するマスのX座標
+		///	@param[in]		y			取得するマスのY座標
+		///	@param[in]		x			取得するマスのX座標
 		///	@return			-1 : 失敗 それ以外 : マスステータス
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -643,8 +653,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			以前のマスステータスを取得
 		///	@fn				int getMasuStsOld(int y, int x)
-		///	@param[in]		int y			取得するマスのY座標
-		///	@param[in]		int x			取得するマスのX座標
+		///	@param[in]		y			取得するマスのY座標
+		///	@param[in]		x			取得するマスのX座標
 		///	@return			-1 : 失敗 それ以外 : マスステータス
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -660,9 +670,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標に指定色を置けるかチェック
 		///	@fn				int getMasuStsEna(int color, int y, int x)
-		///	@param[in]		int color		コマ色
-		///	@param[in]		int y			マスのY座標
-		///	@param[in]		int x			マスのX座標
+		///	@param[in]		color		コマ色
+		///	@param[in]		y			マスのY座標
+		///	@param[in]		x			マスのX座標
 		///	@return			1 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -681,9 +691,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標の獲得コマ数取得
 		///	@fn				int getMasuStsCnt(int color, int y, int x)
-		///	@param[in]		int color		コマ色
-		///	@param[in]		int y			マスのY座標
-		///	@param[in]		int x			マスのX座標
+		///	@param[in]		color		コマ色
+		///	@param[in]		y			マスのY座標
+		///	@param[in]		x			マスのX座標
 		///	@return			-1 : 失敗 それ以外 : 獲得コマ数
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -702,7 +712,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定色が現在置ける場所があるかチェック
 		///	@fn				int getColorEna(int color)
-		///	@param[in]		int color		コマ色
+		///	@param[in]		color		コマ色
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -741,9 +751,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標にコマを置く
 		///	@fn				int setMasuSts(int color, int y, int x)
-		///	@param[in]		int color		コマ色
-		///	@param[in]		int y			マスのY座標
-		///	@param[in]		int x			マスのX座標
+		///	@param[in]		color		コマ色
+		///	@param[in]		y			マスのY座標
+		///	@param[in]		x			マスのX座標
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -773,9 +783,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標にコマを強制的に置く
 		///	@fn				int setMasuStsForcibly(int color, int y, int x)
-		///	@param[in]		int color		コマ色
-		///	@param[in]		int y			マスのY座標
-		///	@param[in]		int x			マスのX座標
+		///	@param[in]		color		コマ色
+		///	@param[in]		y			マスのY座標
+		///	@param[in]		x			マスのX座標
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -793,7 +803,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			マスの数変更
 		///	@fn				int setMasuCnt(int cnt)
-		///	@param[in]		int cnt		マスの数
+		///	@param[in]		cnt		マスの数
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -817,8 +827,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			ポイント座標取得
 		///	@fn				ReversiPoint getPoint(int color, int num)
-		///	@param[in]		int color		コマ色
-		///	@param[in]		int num			ポイント
+		///	@param[in]		color		コマ色
+		///	@param[in]		num			一覧の何番目か (0 から)
 		///	@return			ポイント座標 null : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -837,7 +847,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			ポイント座標数取得
 		///	@fn				int getPointCnt(int color)
-		///	@param[in]		int color		コマ色
+		///	@param[in]		color		コマ色
 		///	@return			ポイント座標数取得
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -854,7 +864,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コマ数取得
 		///	@fn				int getBetCnt(int color)
-		///	@param[in]		int color		コマ色
+		///	@param[in]		color		コマ色
 		///	@return			コマ数取得
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -871,7 +881,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			履歴取得
 		///	@fn				ReversiHistory getHistory(int num)
-		///	@param[in]		int num		ポイント
+		///	@param[in]		num		一覧の何番目か (0 から)
 		///	@return			履歴 null : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -904,8 +914,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			履歴から盤を復元
 		///	@fn				void restoreHistory(int[] moves)
-		///	@param[in]		int[] moves		手の一覧 (1 手につき 色, y, x)
-		///	@return			ありません
+		///	@param[in]		moves		手の一覧 (1 手につき 色, y, x)
 		///
 		////////////////////////////////////////////////////////////////////////////////
 		public void restoreHistory(int[] moves)
@@ -928,9 +937,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			角の隣に置いても角を取られないマス検索
 		///	@fn				int checkEdge(int color, int y, int x)
-		///	@param[in]		int color		コマ色
-		///	@param[in]		int y			マスのY座標
-		///	@param[in]		int x			マスのX座標
+		///	@param[in]		color		コマ色
+		///	@param[in]		y			マスのY座標
+		///	@param[in]		x			マスのX座標
 		///	@return			0 : 取られる それ以外 : 取られない
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -1047,8 +1056,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標が角か取得
 		///	@fn				int getEdgeSideZero(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -1071,8 +1080,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標が角の一つ手前か取得
 		///	@fn				int getEdgeSideOne(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -1103,8 +1112,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標が角の二つ手前か取得
 		///	@fn				int getEdgeSideTwo(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -1135,8 +1144,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			指定座標が角の三つ以上手前か取得
 		///	@fn				int getEdgeSideThree(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@return			0 : 成功 それ以外 : 失敗
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27

@@ -6,13 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2020 Yuta Yoshinaga. All Rights reserved.
+/// Copyright (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
-///
+/// Released under the MIT License. See the LICENSE file for details.
 ////////////////////////////////////////////////////////////////////////////////
 
 using System;
@@ -52,81 +48,97 @@ namespace ReversiAspDotNetCore
 		#endregion
 
 		#region プロパティ
+		///	@brief	対局モード (CPU との対局か、二人対戦か)
 		public int mMode
 		{
 			get { return _mMode; }
 			set { _mMode = value; }
 		}
+		///	@brief	CPU の強さ
 		public int mType
 		{
 			get { return _mType; }
 			set { _mType = value; }
 		}
+		///	@brief	プレイヤーの石の色
 		public int mPlayer
 		{
 			get { return _mPlayer; }
 			set { _mPlayer = value; }
 		}
+		///	@brief	置けるマスを示すか
 		public int mAssist
 		{
 			get { return _mAssist; }
 			set { _mAssist = value; }
 		}
+		///	@brief	ゲームの速さ
 		public int mGameSpd
 		{
 			get { return _mGameSpd; }
 			set { _mGameSpd = value; }
 		}
+		///	@brief	終了時に石を並べ直すアニメーションの有無
 		public int mEndAnim
 		{
 			get { return _mEndAnim; }
 			set { _mEndAnim = value; }
 		}
+		///	@brief	盤面サイズメニューの選択値
 		public int mMasuCntMenu
 		{
 			get { return _mMasuCntMenu; }
 			set { _mMasuCntMenu = value; }
 		}
+		///	@brief	盤面の縦横マス数
 		public int mMasuCnt
 		{
 			get { return _mMasuCnt; }
 			set { _mMasuCnt = value; }
 		}
+		///	@brief	CPU の手を表示する間隔 (ミリ秒)
 		public int mPlayCpuInterVal
 		{
 			get { return _mPlayCpuInterVal; }
 			set { _mPlayCpuInterVal = value; }
 		}
+		///	@brief	盤面を描画する間隔 (ミリ秒)
 		public int mPlayDrawInterVal
 		{
 			get { return _mPlayDrawInterVal; }
 			set { _mPlayDrawInterVal = value; }
 		}
+		///	@brief	終局アニメーションを描画する間隔 (ミリ秒)
 		public int mEndDrawInterVal
 		{
 			get { return _mEndDrawInterVal; }
 			set { _mEndDrawInterVal = value; }
 		}
+		///	@brief	終局アニメーションの待ち時間 (ミリ秒)
 		public int mEndInterVal
 		{
 			get { return _mEndInterVal; }
 			set { _mEndInterVal = value; }
 		}
+		///	@brief	プレイヤー 1 の石の色
 		public string mPlayerColor1
 		{
 			get { return _mPlayerColor1; }
 			set { _mPlayerColor1 = value; }
 		}
+        ///	@brief	プレイヤー 2 の石の色
         public string mPlayerColor2
 		{
 			get { return _mPlayerColor2; }
 			set { _mPlayerColor2 = value; }
 		}
+        ///	@brief	盤面の背景色
         public string mBackGroundColor
 		{
 			get { return _mBackGroundColor; }
 			set { _mBackGroundColor = value; }
 		}
+        ///	@brief	盤面の枠線色
         public string mBorderColor
 		{
 			get { return _mBorderColor; }
@@ -137,7 +149,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				ReversiSetting()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -168,7 +179,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リセット
 		///	@fn				void reset()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -209,7 +219,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			ゲームスピードからインターバルを決める
 		///	@fn				void setInterVal()
-		///	@return			ありません
 		///
 		////////////////////////////////////////////////////////////////////////////////
 		public void setInterVal()

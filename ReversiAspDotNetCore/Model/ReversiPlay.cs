@@ -6,12 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2020 Yuta Yoshinaga. All Rights reserved.
+/// Copyright (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
+/// Released under the MIT License. See the LICENSE file for details.
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -31,13 +28,46 @@ namespace ReversiAspDotNetCore
 	public class ReversiPlay
 	{
 		#region デリゲート
+		///	@brief	ダイアログの内容を通知する関数型
+		///	@param[in]	title	ダイアログのタイトル
+		///	@param[in]	msg	ダイアログ本文
+		///	@return	画面に送る命令
 		public delegate FuncsJson ViewMsgDlg(string title , string msg);
+		///	@brief	対局結果を通知する関数型
+		///	@param[in]	winner	勝者 (0: 引き分け、1: プレイヤー1、2: プレイヤー2)
+		///	@param[in]	player	戦績に数える対局でのプレイヤーの色 (1: 黒、2: 白)。数えない対局は 0
+		///	@param[in]	level	戦績に数える対局での CPU の強さ。数えない対局は 0
+		///	@return	画面に送る命令
 		public delegate FuncsJson GameResult(int winner, int player, int level);
+		///	@brief	直前の着手座標を通知する関数型
+		///	@param[in]	y	マスのY座標
+		///	@param[in]	x	マスのX座標
+		///	@return	画面に送る命令
 		public delegate FuncsJson LastMove(int y, int x);
+		///	@brief	棋譜と、「待った」ができるかを通知する関数型
+		///	@param[in]	moves	棋譜
+		///	@param[in]	canUndo	「待った」ができるか
+		///	@return	画面に送る命令
 		public delegate FuncsJson Moves(string moves, bool canUndo);
+		///	@brief	1マスの描画内容を通知する関数型
+		///	@param[in]	y	マスのY座標
+		///	@param[in]	x	マスのX座標
+		///	@param[in]	sts	マスの状態
+		///	@param[in]	bk	背景の種類 (置けるマスなど)
+		///	@param[in]	text	表示文字列
+		///	@return	画面に送る命令
 		public delegate FuncsJson DrawSingle(int y, int x, int sts, int bk, string text);
+		///	@brief	現在の色を通知する関数型
+		///	@param[in]	text	表示文字列
+		///	@return	画面に送る命令
 		public delegate FuncsJson CurColMsg(string text);
+		///	@brief	現在の状態を通知する関数型
+		///	@param[in]	text	表示文字列
+		///	@return	画面に送る命令
 		public delegate FuncsJson CurStsMsg(string text);
+		///	@brief	待機時間を通知する関数型
+		///	@param[in]	time	待機時間（ミリ秒）
+		///	@return	画面に送る命令
 		public delegate FuncsJson Wait(int time);
 		#endregion
 
@@ -64,95 +94,112 @@ namespace ReversiAspDotNetCore
 		#endregion
 
 		#region プロパティ
+		///	@brief	現在の盤面と着手履歴
 		public MyReversi mReversi
 		{
 			get { return _mReversi; }
 			set { _mReversi = value; }
 		}
+		///	@brief	対局設定
 		public ReversiSetting mSetting
 		{
 			get { return _mSetting; }
 			set { _mSetting = value; }
 		}
+		///	@brief	現在手番の色
 		public int mCurColor
 		{
 			get { return _mCurColor; }
 			set { _mCurColor = value; }
 		}
+		///	@brief	「普通」の CPU が打てるマスのうち、角の一つ手前ではないもの
 		public ReversiPoint[] mCpu
 		{
 			get { return _mCpu; }
 			set { _mCpu = value; }
 		}
+		///	@brief	「普通」の CPU が打てるマスのうち、角の一つ手前のもの
 		public ReversiPoint[] mEdge
 		{
 			get { return _mEdge; }
 			set { _mEdge = value; }
 		}
+		///	@brief	ゲーム終了状態
 		public int mGameEndSts
 		{
 			get { return _mGameEndSts; }
 			set { _mGameEndSts = value; }
 		}
+		///	@brief	1 の間は手を受け付けない (処理中と終局の後)
 		public int mPlayLock
 		{
 			get { return _mPlayLock; }
 			set { _mPlayLock = value; }
 		}
+		///	@brief	待ったを使用済みか示す状態
 		public int mUndone
 		{
 			get { return _mUndone; }
 			set { _mUndone = value; }
 		}
 		[JsonIgnore]
+		///	@brief	画面へ通知するコールバック群
 		public CallbacksJson mCallbacks
 		{
 			get { return _mCallbacks; }
 			set { _mCallbacks = value; }
 		}
 		[JsonIgnore]
+		///	@brief	タイトルと本文を画面へ通知するコールバック
 		public ViewMsgDlg viewMsgDlg
 		{
 			get { return _viewMsgDlg; }
 			set { _viewMsgDlg = value; }
 		}
 		[JsonIgnore]
+		///	@brief	勝者、プレイヤー、レベルを通知するコールバック
 		public GameResult gameResult
 		{
 			get { return _gameResult; }
 			set { _gameResult = value; }
 		}
 		[JsonIgnore]
+		///	@brief	直前の着手座標を通知するコールバック
 		public LastMove lastMove
 		{
 			get { return _lastMove; }
 			set { _lastMove = value; }
 		}
 		[JsonIgnore]
+		///	@brief	棋譜と、「待った」ができるかを通知するコールバック
 		public Moves moves
 		{
 			get { return _moves; }
 			set { _moves = value; }
 		}
 		[JsonIgnore]
+		///	@brief	1マスの描画内容を通知するコールバック
 		public DrawSingle drawSingle
 		{
 			get { return _drawSingle; }
 			set { _drawSingle = value; }
 		}
 		[JsonIgnore]
+		///	@brief	現在の色を通知するコールバック
 		public CurColMsg curColMsg
 		{
 			get { return _curColMsg; }
 			set { _curColMsg = value; }
 		}
 		[JsonIgnore]
+		///	@brief	現在の状態を通知するコールバック
 		public CurStsMsg curStsMsg
 		{
 			get { return _curStsMsg; }
 			set { _curStsMsg = value; }
 		}
 		[JsonIgnore]
+		///	@brief	指定時間の待機を行うコールバック
 		public Wait wait
 		{
 			get { return _wait; }
@@ -163,7 +210,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				ReversiPlay()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -175,8 +221,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			コンストラクタ
 		///	@fn				ReversiPlay(System.Random random)
-		///	@param[in]		System.Random random	CPUの手を選ぶ乱数 (試験では決まった値を返すものを渡す)
-		///	@return			ありません
+		///	@param[in]		random	CPUの手を選ぶ乱数 (試験では決まった値を返すものを渡す)
 		///
 		////////////////////////////////////////////////////////////////////////////////
 		public ReversiPlay(System.Random random)
@@ -208,9 +253,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リバーシプレイ
 		///	@fn				void reversiPlay(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
-		///	@return			ありません
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -298,9 +342,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リバーシプレイサブ
 		///	@fn				void reversiPlaySub(int cpuEna, int tmpCol)
-		///	@param[in]		int cpuEna
-		///	@param[in]		int tmpCol
-		///	@return			ありません
+		///	@param[in]		cpuEna	CPUの着手を行うか示す値
+		///	@param[in]		tmpCol	次に打つ色
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -331,7 +374,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リバーシプレイ終了
 		///	@fn				void reversiPlayEnd()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -354,6 +396,7 @@ namespace ReversiAspDotNetCore
 			}
 		}
 
+		///	@brief	対局の結果を画面に知らせる。「待った」を使った対局は戦績に数えない
 		private void SendGameResult()
 		{
 			string tmpMsg1, tmpMsg2, msgStr;
@@ -386,7 +429,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			対局の描き直し
 		///	@fn				void redraw()
-		///	@return			ありません
 		///
 		////////////////////////////////////////////////////////////////////////////////
 		public void redraw()
@@ -421,7 +463,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			待った
 		///	@fn				void undo()
-		///	@return			ありません
 		///
 		////////////////////////////////////////////////////////////////////////////////
 		public void undo()
@@ -446,7 +487,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			棋譜の送信
 		///	@fn				void sendMoves()
-		///	@return			ありません
 		///
 		////////////////////////////////////////////////////////////////////////////////
 		public void sendMoves()
@@ -463,8 +503,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リバーシプレイパス
 		///	@fn				void reversiPlayPass(int color)
-		///	@param[in]		int color		パス色
-		///	@return			ありません
+		///	@param[in]		color		パス色
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -484,8 +523,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			先読みで選んだ手
 		///	@fn				List<ReversiPoint> searchMoves(int color, int budget)
-		///	@param[in]		int color		CPU色
-		///	@param[in]		int budget		調べるマスの数の上限
+		///	@param[in]		color		CPU色
+		///	@param[in]		budget		調べるマスの数の上限
 		///	@return			同じくらい良い手の一覧
 		///
 		////////////////////////////////////////////////////////////////////////////////
@@ -506,9 +545,9 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リバーシプレイコンピューター
 		///	@fn				int reversiPlayCpu(int color, int cpuEna, int move)
-		///	@param[in]		int color		CPU色
-		///	@param[in]		int cpuEna		CPU有効フラグ
-		///	@param[in]		int move		1回の応答の中で何手目か (0から。プレイヤーがパスの間は続けて打つ)
+		///	@param[in]		color		CPU色
+		///	@param[in]		cpuEna		CPU有効フラグ
+		///	@param[in]		move		1回の応答の中で何手目か (0から。プレイヤーがパスの間は続けて打つ)
 		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
@@ -660,8 +699,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			マス描画更新
 		///	@fn				void drawUpdate(int assist)
-		///	@param[in]		int assist	アシスト設定
-		///	@return			ありません
+		///	@param[in]		assist	アシスト設定
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -693,8 +731,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			マス描画強制更新
 		///	@fn				void drawUpdateForcibly(int assist)
-		///	@param[in]		int assist	アシスト設定
-		///	@return			ありません
+		///	@param[in]		assist	アシスト設定
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -723,7 +760,6 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			リセット処理
 		///	@fn				void reset()
-		///	@return			ありません
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -830,9 +866,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			描画メッセージ送信
 		///	@fn				void sendDrawMsg(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
-		///	@return			ありません
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -849,9 +884,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			情報描画メッセージ送信
 		///	@fn				void sendDrawInfoMsg(int y, int x)
-		///	@param[in]		int y			Y座標
-		///	@param[in]		int x			X座標
-		///	@return			ありません
+		///	@param[in]		y			Y座標
+		///	@param[in]		x			X座標
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -868,9 +902,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			メッセージ
 		///	@fn				void execMessage(int what, var obj)
-		///	@param[in]		int what
-		///	@param[in]		var obj
-		///	@return			ありません
+		///	@param[in]		what	実行する通知の種類
+		///	@param[in]		obj		描画するマスの座標 (ReversiPoint)。マスを使わない通知では使わない
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -960,11 +993,18 @@ namespace ReversiAspDotNetCore
 			}
 		}
 
+		///	@brief	対局結果コールバックを呼び出す
+		///	@param[in]	winner	勝者 (0: 引き分け、1: プレイヤー1、2: プレイヤー2)
+		///	@param[in]	player	戦績に数える対局でのプレイヤーの色 (1: 黒、2: 白)。数えない対局は 0
+		///	@param[in]	level	戦績に数える対局での CPU の強さ。数えない対局は 0
 		private void GameResultLocal(int winner, int player, int level)
 		{
 			if(this.gameResult != null) this.mCallbacks.funcs.Add(this.gameResult(winner, player, level));
 		}
 
+		///	@brief	直前の着手コールバックを呼び出す
+		///	@param[in]	y	マスのY座標
+		///	@param[in]	x	マスのX座標
 		private void LastMoveLocal(int y, int x)
 		{
 			if(this.lastMove != null) this.mCallbacks.funcs.Add(this.lastMove(y, x));
@@ -973,9 +1013,8 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			メッセージダイアログ
 		///	@fn				void ViewMsgDlgLocal(string title , string msg)
-		///	@param[in]		string title	タイトル
-		///	@param[in]		string msg		メッセージ
-		///	@return			ありません
+		///	@param[in]		title	タイトル
+		///	@param[in]		msg		メッセージ
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -988,12 +1027,11 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			1マス描画
 		///	@fn				void DrawSingleLocal(int y, int x, int sts, int bk, string text)
-		///	@param[in]		int y		Y座標
-		///	@param[in]		int x		X座標
-		///	@param[in]		int sts		ステータス
-		///	@param[in]		int bk		背景
-		///	@param[in]		string text	テキスト
-		///	@return			ありません
+		///	@param[in]		y		Y座標
+		///	@param[in]		x		X座標
+		///	@param[in]		sts		ステータス
+		///	@param[in]		bk		背景
+		///	@param[in]		text	テキスト
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -1006,8 +1044,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			現在の色メッセージ
 		///	@fn				void CurColMsgLocal(string text)
-		///	@param[in]		string text	テキスト
-		///	@return			ありません
+		///	@param[in]		text	テキスト
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -1020,8 +1057,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			現在のステータスメッセージ
 		///	@fn				void CurStsMsgLocal(string text)
-		///	@param[in]		string text	テキスト
-		///	@return			ありません
+		///	@param[in]		text	テキスト
 		///	@author			Yuta Yoshinaga
 		///	@date			2020.07.27
 		///
@@ -1034,8 +1070,7 @@ namespace ReversiAspDotNetCore
 		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			ウェイト
 		///	@fn				void WaitLocal(int time)
-		///	@param[in]		int time	ウェイト時間(msec)
-		///	@return			ありません
+		///	@param[in]		time	ウェイト時間(msec)
 		///	@author			Yuta Yoshinaga
 		///	@date			2018.04.01
 		///
