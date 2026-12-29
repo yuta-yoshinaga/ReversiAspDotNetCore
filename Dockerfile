@@ -25,6 +25,7 @@ RUN dotnet publish "ReversiAspDotNetCore.csproj" -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER $APP_UID
 #-- For heroku-container modification -- START
 #ENTRYPOINT ["dotnet", "ReversiAspDotNetCore.dll"]
 CMD ASPNETCORE_URLS=http://*:$PORT dotnet ReversiAspDotNetCore.dll
