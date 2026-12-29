@@ -256,13 +256,9 @@ namespace ReversiAspDotNetCore
 					this.reversiPlayEnd();
 				}
 			}
-			if (pass == 1) {
-				if (this.mSetting.mMode == ReversiConst.DEF_MODE_ONE) {					// CPU対戦
-					if (this.mSetting.mAssist == ReversiConst.DEF_ASSIST_ON) {
-						// *** メッセージ送信 *** //
-						this.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, null);
-					}
-				}
+			if (pass == 1 && this.mSetting.mAssist == ReversiConst.DEF_ASSIST_ON) {
+				// 同じプレイヤーが続けて置くので、置ける場所を描き直す
+				this.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, null);
 			}
 			if (update == 1) {
 				var waitTime = 0;
