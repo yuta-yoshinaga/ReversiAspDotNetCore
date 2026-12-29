@@ -46,9 +46,11 @@ ln -s /usr/bin/grep "$TMP/no-docker/grep"
 ln -s /usr/bin/dirname "$TMP/no-docker/dirname"
 rc=0; PATH="$TMP/no-docker" SDK_LIST='3.1.426 [/fake]' bash "$TMP/repo/scripts/dotnet.sh" build >"$TMP/out" 2>&1 || rc=$?
 [[ $rc == 127 ]] && grep -q 'host dotnet does not have a 10.0 SDK' "$TMP/out" || { echo 'FAIL missing docker did not explain SDK fallback'; cat "$TMP/out"; exit 1; }
-rm "$TMP/bin/dotnet"
+# Without any dotnet. The machine may have a real one, so the search path holds only the needed tools.
+mkdir -p "$TMP/no-dotnet"; ln -s "$TMP/bin/docker" "$TMP/no-dotnet/docker"
+for tool in bash dirname grep id mkdir sleep; do ln -s "$(command -v "$tool")" "$TMP/no-dotnet/$tool"; done
 : >"$LOG"
-XDG_CACHE_HOME="$TMP/cache" bash "$TMP/repo/scripts/dotnet.sh" build >"$TMP/out" & pid=$!; await_docker; kill -TERM "$pid"
+PATH="$TMP/no-dotnet" XDG_CACHE_HOME="$TMP/cache" bash "$TMP/repo/scripts/dotnet.sh" build >"$TMP/out" & pid=$!; await_docker; kill -TERM "$pid"
 for _ in {1..40}; do kill -0 "$pid" 2>/dev/null || break; sleep .1; done
 if kill -0 "$pid" 2>/dev/null; then echo 'FAIL wrapper did not exit promptly'; kill -KILL "$pid"; exit 1; fi
 wait "$pid" || :; grep -q '^kill reversi-dotnet-' "$LOG" || { echo 'FAIL docker kill missing'; exit 1; }
