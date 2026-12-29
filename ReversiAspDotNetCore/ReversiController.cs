@@ -31,6 +31,7 @@ namespace ReversiAspDotNetCore
             rvPlay.mCallbacks = new CallbacksJson();
             rvPlay.viewMsgDlg = this.ViewMsgDlg;
             rvPlay.gameResult = this.GameResult;
+            rvPlay.lastMove = this.LastMove;
             rvPlay.drawSingle = this.DrawSingle;
             rvPlay.curColMsg = this.CurColMsg;
             rvPlay.curStsMsg = this.CurStsMsg;
@@ -67,26 +68,50 @@ namespace ReversiAspDotNetCore
             return string.Equals(originUri.Authority, Request.Host.Value, StringComparison.OrdinalIgnoreCase);
         }
 
+        private bool TryParseSetting(string para, out ReversiSetting setting)
+        {
+            setting = null;
+            try
+            {
+                if (string.IsNullOrEmpty(para)) return false;
+                var json = JToken.Parse(para);
+                if (json.Type != JTokenType.Object) return false;
+                setting = json.ToObject<ReversiSetting>();
+                return setting != null && setting.isValid();
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
         [HttpPost("/FrontController")]
         public async Task<IActionResult> FrontController([FromForm] string func, [FromForm] string para, [FromForm] int? y, [FromForm] int? x)
         {
             if (!IsFromThisSite()) return StatusCode(StatusCodes.Status403Forbidden);
 
-            if (func == "setSetting")
+            if (func == "setSetting" || func == "resume")
             {
-                ReversiSetting setting;
-                try
-                {
-                    if (string.IsNullOrEmpty(para)) return EmptyResponse(StatusCodes.Status400BadRequest);
-                    var json = JToken.Parse(para);
-                    if (json.Type != JTokenType.Object) return EmptyResponse(StatusCodes.Status400BadRequest);
-                    setting = json.ToObject<ReversiSetting>();
-                    if (setting == null || !setting.isValid())
-                        return EmptyResponse(StatusCodes.Status400BadRequest);
-                }
-                catch (JsonException)
-                {
+                if (!TryParseSetting(para, out var setting))
                     return EmptyResponse(StatusCodes.Status400BadRequest);
+
+                SavedGame savedGame = HttpContext.Session.Get<SavedGame>(SessionKey);
+                if (func == "resume" && savedGame != default)
+                {
+                    ReversiPlay savedPlay = savedGame.ToPlay();
+                    if (savedPlay.mGameEndSts == 0
+                        && savedPlay.mSetting.mMode == setting.mMode
+                        && savedPlay.mSetting.mType == setting.mType
+                        && savedPlay.mSetting.mPlayer == setting.mPlayer
+                        && savedPlay.mSetting.mAssist == setting.mAssist
+                        && savedPlay.mSetting.mGameSpd == setting.mGameSpd
+                        && savedPlay.mSetting.mEndAnim == setting.mEndAnim
+                        && savedPlay.mSetting.mMasuCnt == setting.mMasuCnt)
+                    {
+                        AttachCallbacks(savedPlay);
+                        savedPlay.redraw();
+                        return Content(await this.getResJson(savedPlay), "application/json");
+                    }
                 }
 
                 ReversiPlay rvPlay = new ReversiPlay();
@@ -96,7 +121,7 @@ namespace ReversiAspDotNetCore
                 return Content(await this.getResJson(rvPlay), "application/json");
             }
 
-            if (func == "reset" || func == "reversiPlay")
+            if (func == "reset" || func == "reversiPlay" || func == "redraw")
             {
                 if (func == "reversiPlay" && (!y.HasValue || !x.HasValue)) return EmptyResponse(StatusCodes.Status400BadRequest);
                 SavedGame savedGame = HttpContext.Session.Get<SavedGame>(SessionKey);
@@ -104,6 +129,7 @@ namespace ReversiAspDotNetCore
                 ReversiPlay rvPlay = savedGame.ToPlay();
                 AttachCallbacks(rvPlay);
                 if (func == "reset") rvPlay.reset();
+                else if (func == "redraw") rvPlay.redraw();
                 else rvPlay.reversiPlay(y.Value, x.Value);
                 return Content(await this.getResJson(rvPlay), "application/json");
             }
@@ -139,6 +165,16 @@ namespace ReversiAspDotNetCore
             funcs.param1 = Convert.ToString(winner);
             funcs.param2 = Convert.ToString(player);
             funcs.param3 = Convert.ToString(level);
+            return funcs;
+        }
+
+        [NonAction]
+        public FuncsJson LastMove(int y, int x)
+        {
+            FuncsJson funcs = new FuncsJson();
+            funcs.func = "LastMove";
+            funcs.param1 = Convert.ToString(y);
+            funcs.param2 = Convert.ToString(x);
             return funcs;
         }
 
