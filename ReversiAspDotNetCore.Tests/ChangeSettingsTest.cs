@@ -117,33 +117,41 @@ namespace ReversiAspDotNetCore.Tests
             Assert.Equal("1.0.0.1.1.0.1.6.27.500.1.", browser.Game);
         }
 
+        // Nobody passes this early, whatever move the CPU chooses.
         [Theory]
-        [InlineData(0, 0, 1000, 27)]
-        [InlineData(1, 50, 500, 83)]
-        [InlineData(2, 100, 1000, 166)]
-        public async Task TheDelaysFollowTheNewSpeed(int speed, int draw, int cpu, int end)
+        [InlineData(0, "0")]
+        [InlineData(1, "50 500")]
+        [InlineData(2, "100 1000")]
+        public async Task TheCpuAnswersAtTheNewSpeed(int speed, string delays)
         {
             using var browser = new Browser(_server.Address);
             await browser.Send("setSetting", Setting(mode: 0, speed: speed == 1 ? 2 : 1));
-            var reply = await browser.Send("resume", Setting(mode: 0, speed: speed));
+            await browser.Send("resume", Setting(mode: 0, speed: speed));
 
-            var choice = new Random(1);
-            var waits = new HashSet<string>();
+            var reply = await browser.Send("reversiPlay", square: "1,3");
+
+            Assert.Equal(delays, string.Join(" ", reply.All("Wait").Distinct().OrderBy(int.Parse)));
+        }
+
+        [Theory]
+        [InlineData(0, 27)]
+        [InlineData(1, 83)]
+        [InlineData(2, 166)]
+        public async Task TheEndAnimationRunsAtTheNewSpeed(int speed, int delay)
+        {
+            using var browser = new Browser(_server.Address);
+            await browser.Send("setSetting", Setting(speed: speed == 1 ? 2 : 1));
+            var reply = await browser.Send("resume", Setting(speed: speed));
+
+            // Two players, so the same moves lead to the same end each time.
             while (!reply.All("GameResult").Any())
             {
-                waits.UnionWith(reply.All("Wait"));
-                var legal = (await browser.Send("redraw")).Hints;
-                reply = await browser.Send("reversiPlay", square: legal[choice.Next(legal.Count)]);
+                reply = await browser.Send("reversiPlay", square: (await browser.Send("redraw")).Hints[0]);
             }
 
-            var delays = new[] { draw, speed == 0 ? 0 : cpu }.Select(d => d.ToString()).ToHashSet();
-            Assert.Subset(delays, waits);
-            Assert.Contains(draw.ToString(), waits);
             // The animation starts after 500 ms and has a step for each square until both colors are drawn.
-            var atTheEnd = reply.All("Wait").ToList();
-            Assert.Contains("500", atTheEnd);
-            Assert.InRange(atTheEnd.Count(w => w == end.ToString()), 10, 36);
-            Assert.Subset(delays.Append("500").Append(end.ToString()).Append("0").ToHashSet(), atTheEnd.ToHashSet());
+            var animation = reply.All("Wait").SkipWhile(w => w != "500").Skip(1).TakeWhile(w => w == delay.ToString());
+            Assert.InRange(animation.Count(), 18, 36);
         }
 
         // At most one step for each square, so a large board does not take longer.
