@@ -39,7 +39,7 @@ namespace ReversiAspDotNetCore
 		private int _mMasuCnt = ReversiConst.DEF_MASU_CNT_8_VAL;					//!< マスの数
 		private int _mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;			//!< CPU対戦時のインターバル(msec)
 		private int _mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL;			//!< 描画のインターバル(msec)
-		private int _mEndDrawInterVal = 100;										//!< 終了アニメーション描画のインターバル(msec)
+		private int _mEndDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_END / (ReversiConst.DEF_MASU_CNT_8_VAL * ReversiConst.DEF_MASU_CNT_8_VAL);	//!< 終了アニメーション描画のインターバル(msec)
 		private int _mEndInterVal = 500;											//!< 終了アニメーションのインターバル(msec)
 		private string _mPlayerColor1 = "#000000";									//!< プレイヤー1の色
 		private string _mPlayerColor2 = "#FFFFFF";									//!< プレイヤー2の色
@@ -195,7 +195,7 @@ namespace ReversiAspDotNetCore
 			mMasuCnt = ReversiConst.DEF_MASU_CNT_8_VAL;						// マスの数
 			mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;			// CPU対戦時のインターバル(msec)
 			mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL;			// 描画のインターバル(msec)
-			mEndDrawInterVal = 100;											// 終了アニメーション描画のインターバル(msec)
+			mEndDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_END / (mMasuCnt * mMasuCnt);	// 終了アニメーション描画のインターバル(msec)
 			mEndInterVal = 500;												// 終了アニメーションのインターバル(msec)
 			mPlayerColor1 = "#000000";										// プレイヤー1の色
 			mPlayerColor2 = "#FFFFFF";										// プレイヤー2の色
@@ -217,7 +217,7 @@ namespace ReversiAspDotNetCore
 		}
 
 		////////////////////////////////////////////////////////////////////////////////
-		///	@brief			ゲームスピードからインターバルを決める
+		///	@brief			ゲームスピードと盤面サイズからインターバルを決める
 		///	@fn				void setInterVal()
 		///
 		////////////////////////////////////////////////////////////////////////////////
@@ -226,12 +226,15 @@ namespace ReversiAspDotNetCore
 			if (this.mGameSpd == ReversiConst.DEF_GAME_SPD_FAST) {
 				this.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_FAST_VAL;				// 描画のインターバル(msec)
 				this.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_FAST_VAL2;			// CPU対戦時のインターバル(msec)
+				this.mEndDrawInterVal = ReversiConst.DEF_GAME_SPD_FAST_END / (this.mMasuCnt * this.mMasuCnt);	// 終了アニメーション描画のインターバル(msec)
 			} else if (this.mGameSpd == ReversiConst.DEF_GAME_SPD_MID) {
 				this.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL;
 				this.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_MID_VAL2;
+				this.mEndDrawInterVal = ReversiConst.DEF_GAME_SPD_MID_END / (this.mMasuCnt * this.mMasuCnt);
 			} else {
 				this.mPlayDrawInterVal = ReversiConst.DEF_GAME_SPD_SLOW_VAL;
 				this.mPlayCpuInterVal = ReversiConst.DEF_GAME_SPD_SLOW_VAL2;
+				this.mEndDrawInterVal = ReversiConst.DEF_GAME_SPD_SLOW_END / (this.mMasuCnt * this.mMasuCnt);
 			}
 		}
 	}

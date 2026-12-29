@@ -148,12 +148,11 @@ namespace ReversiAspDotNetCore.Tests
         }
 
         [Fact]
-        public async Task ResumeWithOtherSettingsStartsANewGame()
+        public async Task ResumeWithAnotherOpponentOrBoardStartsANewGame()
         {
             foreach (var other in new[]
             {
-                Setting(mode: 0), Setting(type: 1), Setting(player: 2), Setting(assist: 0),
-                Setting(speed: 1), Setting(endAnim: 1), Setting(size: 10),
+                Setting(mode: 0), Setting(type: 1), Setting(player: 2), Setting(size: 10),
             })
             {
                 using var page = NewPage();

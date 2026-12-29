@@ -15,7 +15,7 @@ namespace ReversiAspDotNetCore.Tests
     {
         private const string Name = "reversi-game";
         // Mode, Type, Player, Assist, GameSpd, EndAnim, MasuCnt, EndDrawInterVal, EndInterVal, undone, moves.
-        private const string Good = "1.1.2.1.1.1.1.6.100.500.0.13";
+        private const string Good = "1.1.2.1.1.1.1.6.83.500.0.13";
 
         private readonly ServerFixture _server;
 
@@ -62,11 +62,21 @@ namespace ReversiAspDotNetCore.Tests
         public void TheFormatIsFixedBecauseBrowsersKeepIt()
         {
             var play = NewGame(1, type: 2, speed: 2);
-            Assert.Equal("1.1.2.1.0.2.0.6.7.30.0.", GameCookie.Encode(SavedGame.From(play)));
+            Assert.Equal("1.1.2.1.0.2.0.6.166.30.0.", GameCookie.Encode(SavedGame.From(play)));
             play.reversiPlay(1, 3);
-            Assert.Equal("1.1.2.1.0.2.0.6.7.30.0.13", GameCookie.Encode(SavedGame.From(play)));
+            Assert.Equal("1.1.2.1.0.2.0.6.166.30.0.13", GameCookie.Encode(SavedGame.From(play)));
             play.undo();
-            Assert.Equal("1.1.2.1.0.2.0.6.7.30.1.", GameCookie.Encode(SavedGame.From(play)));
+            Assert.Equal("1.1.2.1.0.2.0.6.166.30.1.", GameCookie.Encode(SavedGame.From(play)));
+        }
+
+        // Until v1.6.2 the page chose the delay of the end animation, and sent 100.
+        [Fact]
+        public void ACookieWithAnotherDelayStillWorks()
+        {
+            var game = GameCookie.Decode("1.1.2.1.1.1.1.6.100.500.0.13");
+
+            Assert.Equal(Text(GameCookie.Decode(Good)), Text(game));
+            Assert.Equal(83, game.setting.mEndDrawInterVal);
         }
 
         [Theory]

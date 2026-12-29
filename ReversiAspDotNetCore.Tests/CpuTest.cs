@@ -180,7 +180,7 @@ namespace ReversiAspDotNetCore.Tests
             var draws = animation.Skip(40).TakeWhile(f => f.func != "GameResult").ToList();
             foreach (var draw in draws.Where(f => f.func == "DrawSingle")) board[int.Parse(draw.param1), int.Parse(draw.param2)] = draw.param3;
             Assert.Equal(new string('1', 19) + new string('2', 17), string.Concat(board.Cast<string>()));
-            Assert.Contains(draws, f => f.func == "Wait" && f.param1 == "100");
+            Assert.Contains(draws, f => f.func == "Wait" && f.param1 == "27");
 
             Assert.Equal(new[]
             {
