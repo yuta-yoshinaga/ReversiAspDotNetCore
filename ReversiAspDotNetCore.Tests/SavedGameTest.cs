@@ -75,9 +75,9 @@ namespace ReversiAspDotNetCore.Tests
         [InlineData(0, 0, 2, 6, 1)]
         [InlineData(0, 1, 1, 8, 1)]
         [InlineData(0, 1, 2, 8, 0)]
-        [InlineData(0, 2, 1, 8, 0)]
+        [InlineData(0, 3, 1, 8, 0)]
         [InlineData(0, 2, 2, 6, 1)]
-        [InlineData(0, 2, 2, 10, 0)]
+        [InlineData(0, 3, 2, 10, 0)]
         public void ARestoredGameIsTheSameAfterEveryMove(int mode, int type, int player, int size, int endAnim)
         {
             var choice = new Random(size);
