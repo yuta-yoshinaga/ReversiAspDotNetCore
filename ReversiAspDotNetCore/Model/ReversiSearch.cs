@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace ReversiAspDotNetCore
 {
@@ -16,6 +17,8 @@ namespace ReversiAspDotNetCore
 		private const int SearchStoneValue = 100_000;
 		// 盤のまわりの枠。石の列は必ず枠の内側で終わる
 		private const int SearchOutside = -1;
+		// 起動直後の遅い応答を避けるため、よく通るメソッドは最初から最適化してコンパイルさせる
+		private const MethodImplOptions Hot = MethodImplOptions.AggressiveOptimization;
 		private readonly int[] board;
 		private readonly int[] directions;
 		private readonly SearchSquare[] squares;
@@ -87,6 +90,7 @@ namespace ReversiAspDotNetCore
 			return square;
 		}
 
+		[MethodImpl(Hot)]
 		public bool Legal(int at, int color)
 		{
 			var other = Opponent(color);
@@ -100,6 +104,7 @@ namespace ReversiAspDotNetCore
 			return false;
 		}
 
+		[MethodImpl(Hot)]
 		public int Play(int at, int color)
 		{
 			var other = Opponent(color);
@@ -122,6 +127,7 @@ namespace ReversiAspDotNetCore
 			return flippedCount - mark;
 		}
 
+		[MethodImpl(Hot)]
 		public void Undo(int at, int color, int turned)
 		{
 			var mark = flippedCount - turned;
@@ -130,6 +136,7 @@ namespace ReversiAspDotNetCore
 			board[at] = 0;
 		}
 
+		[MethodImpl(Hot)]
 		public int Estimate(int color)
 		{
 			Spend();
@@ -193,6 +200,7 @@ namespace ReversiAspDotNetCore
 			return best;
 		}
 
+		[MethodImpl(Hot)]
 		private int Search(int color, int depth, int alpha, int beta)
 		{
 			if (depth == 0) return Estimate(color);
@@ -228,6 +236,7 @@ namespace ReversiAspDotNetCore
 				else if (board[squares[i].At] != 0) difference--;
 			return difference;
 		}
+		[MethodImpl(Hot)]
 		private bool CanMove(int color)
 		{
 			for (var i = 0; i < squares.Length; i++) if (board[squares[i].At] == 0 && Legal(squares[i].At, color)) return true;
