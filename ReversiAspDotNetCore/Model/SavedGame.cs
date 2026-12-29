@@ -31,8 +31,6 @@ namespace ReversiAspDotNetCore
 			play.mCurColor = this.curColor;
 			play.mGameEndSts = this.gameEndSts;
 			play.mPlayLock = 0;
-			if (play.mSetting.mType == ReversiConst.DEF_TYPE_HARD && (this.moves?.Length ?? 0) > 0)
-				play.mReversi.AnalysisReversi(play.mPassEnaB, play.mPassEnaW);
 			return play;
 		}
 	}

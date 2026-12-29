@@ -9,7 +9,7 @@ namespace ReversiAspDotNetCore.Tests
     // The CPU chooses at random among moves. These tests replace that choice by a fixed one.
     public class CpuTest
     {
-        private const int Easy = 0, Normal = 1, Hard = 2;
+        private const int Easy = 0, Normal = 1, Hard = 2, Fair = 3;
         private const int Black = 1, White = 2;
 
         private class FixedRandom : Random
@@ -94,8 +94,6 @@ namespace ReversiAspDotNetCore.Tests
         [InlineData(Normal, White, 6, 5, "c2 b4 a5 a4 e5 a6 f2 f3 d2 f1 c5 d6 f4 c1 b6 f6 a3 c6 e4 d5 b1 a1 b3 d1 e6 f5 e2 b2 e1 a2 you-pass b5 プレイヤー1 = 31 プレイヤー2 = 5あなたの負けです。")]
         [InlineData(Normal, Black, 8, 3, "e3 f3 d6 c6 c5 e6 g3 c3 d3 h3 f7 f6 e7 f8 g5 e8 d2 c1 g2 h1 c7 h4 f5 d7 f2 f1 g1 e1 c8 d8 g4 h5 b3 a3 g8 b6 g6 h6 b2 a1 a7 a6 b7 a8 c2 d1 e2 f4 b1 c4 a2 b4 b5 a5 g7 h8 h7 b8 a4 h2 プレイヤー1 = 25 プレイヤー2 = 39あなたの負けです。")]
         [InlineData(Normal, White, 8, 1, "d3 c6 f6 d2 g3 f5 c3 f3 g4 h3 g5 h5 f2 f1 b7 a8 e1 d1 e3 b3 h4 h6 e6 e7 g1 h1 f7 f8 g6 c5 h7 h8 e2 g7 e8 d8 c4 d6 b6 a6 c1 b4 b5 a5 c2 g2 h2 b2 a2 a1 g8 a3 c7 c8 a7 d7 a4 b1 b8 プレイヤー1 = 31 プレイヤー2 = 33あなたの勝ちです。")]
-        [InlineData(Hard, Black, 6, 0, "d2 c2 b3 e4 c1 a3 b4 d1 c5 a4 e5 d5 e1 d6 c6 f4 e2 e3 a2 a1 b2 f1 f2 f3 f6 b6 e6 f5 a6 b1 a5 b5 プレイヤー1 = 10 プレイヤー2 = 26あなたの負けです。")]
-        [InlineData(Hard, White, 8, 3, "c4 c3 c6 c5 e6 f6 b4 d3 c2 b5 g7 a3 a6 a5 b6 b3 a4 a7 you-pass e2 e3 f2 f3 g4 b7 c8 e1 f1 d2 c7 g3 h3 d7 e8 f4 d1 d8 f5 c1 e7 g1 f7 g5 h5 h6 f8 b8 h4 g2 a8 b1 h1 h2 a1 b2 h8 g6 a2 h7 g8 プレイヤー1 = 41 プレイヤー2 = 23あなたの負けです。")]
         public void AWholeGameStaysTheSame(int type, int player, int size, int number, string expected)
         {
             var played = Transcript(type, player, size, number);
@@ -132,6 +130,33 @@ namespace ReversiAspDotNetCore.Tests
         public void TheNormalCpuPrefers(string what, string expected, params string[] rows)
         {
             Assert.All(Enumerable.Range(0, 12), n => Assert.True(expected == CpuMove(Normal, n, rows), what));
+        }
+
+        // On these boards the corner is the only best move for the depth that each level reaches.
+        [Theory]
+        [InlineData(Hard, ".BW...", "......", "..WB..", "..BW..", "......", "......")]
+        [InlineData(Fair, ".BW.....", "........", "........", "...WB...", "...BW...", "........", "........", "........")]
+        public void TheLevelsThatLookAheadTakeACorner(int type, params string[] rows)
+        {
+            Assert.All(Enumerable.Range(0, 4), n => Assert.Equal("a1", CpuMove(type, n, rows)));
+        }
+
+        // The four openings are equally good, so the CPU has to choose among them at random.
+        [Theory]
+        [InlineData(Hard)]
+        [InlineData(Fair)]
+        public void TheLevelsThatLookAheadVaryAmongEqualMoves(int type)
+        {
+            var rows = new[] { "........", "........", "........", "...WB...", "...BW...", "........", "........", "........" };
+            Assert.Equal(4, Enumerable.Range(0, 4).Select(n => CpuMove(type, n, rows)).Distinct().Count());
+        }
+
+        // The page sends only the four levels. Any other number plays like the easy one.
+        [Fact]
+        public void AnUnknownLevelPlaysAnyLegalMove()
+        {
+            var rows = new[] { "......", "......", "..BB..", "..BW..", "......", "......" };
+            Assert.Equal("b2 b4 d2", string.Join(" ", Enumerable.Range(0, 3).Select(n => CpuMove(9, n, rows)).OrderBy(s => s)));
         }
 
         [Fact]

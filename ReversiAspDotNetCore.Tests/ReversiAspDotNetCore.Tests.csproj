@@ -12,4 +12,8 @@
   <ItemGroup>
     <ProjectReference Include="../ReversiAspDotNetCore/ReversiAspDotNetCore.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="TestData\search-moves.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
