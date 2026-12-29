@@ -54,7 +54,7 @@ namespace ReversiAspDotNetCore.Tests
             var after = State(actual);
             if (JToken.DeepEquals(before, after)) return;
             var different = before.Descendants().OfType<JValue>().Where(v => !JToken.DeepEquals(v, after.SelectToken(v.Path))).Select(v => v.Path + " was " + v);
-            Assert.Fail(when + ": " + string.Join(", ", different.Take(5)));
+            Assert.Fail(when + ": " + string.Join(", ", different.Take(5)) + ". Replay it with " + Save(expected));
         }
 
         private static List<(int Y, int X)> LegalSquares(ReversiPlay play)
