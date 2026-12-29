@@ -165,6 +165,32 @@ namespace ReversiAspDotNetCore.Tests
             Assert.Null(GameCookie.Decode(before + last.y + last.x));
         }
 
+        // The cookie is checked with another board than the one of the game, so both have to agree on every square.
+        [Theory]
+        [InlineData(6, 1)]
+        [InlineData(8, 4)]
+        public void OnlyTheLegalMovesAreAccepted(int size, int step)
+        {
+            const string digits = "0123456789abcdefghij";
+            var choice = new Random(size);
+            var play = NewGame(1, size: size);
+            while (play.mGameEndSts == 0)
+            {
+                var value = GameCookie.Encode(SavedGame.From(play));
+                for (var y = 0; y < digits.Length; y++)
+                {
+                    for (var x = 0; x < digits.Length; x++)
+                    {
+                        var legal = y < size && x < size && play.mReversi.getMasuStsEna(play.mCurColor, y, x) != 0;
+                        var accepted = GameCookie.Decode(value + digits[y] + digits[x]) != null;
+                        // A legal move can also end the game, which is tested above.
+                        if (legal ? !accepted && play.mReversi.getHistoryCnt() < size * size / 2 : accepted) Assert.Fail($"{y},{x} after {value}");
+                    }
+                }
+                for (var i = 0; i < step && play.mGameEndSts == 0; i++) RandomMove(play, choice);
+            }
+        }
+
         [Fact]
         public void TheLongestGameFitsIntoACookie()
         {
