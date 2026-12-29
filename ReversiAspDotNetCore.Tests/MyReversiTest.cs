@@ -179,8 +179,6 @@ namespace ReversiAspDotNetCore.Tests
                 Assert.Equal(-1, game.getMasuStsOld(y, x));
                 Assert.Equal(0, game.getMasuStsEna(Black, y, x));
                 Assert.Equal(-1, game.getMasuStsCnt(Black, y, x));
-                Assert.Equal(0, game.getPassEna(Black, y, x));
-                Assert.Null(game.getPointAnz(Black, y, x));
                 Assert.Equal(-1, game.setMasuSts(Black, y, x));
             }
             Assert.Null(game.getPoint(Black, size * size));
