@@ -74,7 +74,7 @@ $files
 
 - [ ] \`docs/page-server-contract.md\` の差分にサーバーの対応が必要な変更がない
 - [ ] 新しい \`features\` が増えていない（このサーバーは \`features: ['resume', 'redraw', 'GameResult', 'Type3']\`）
-- [ ] \`ReversiAspDotNetCore/wwwroot/check-setting.js\` が要らなくなっていないか確認した（共通の \`func.js\` が壊れた Theme を直すようになったら外す）
+- [ ] \`ReversiAspDotNetCore/wwwroot/check-setting.js\` が使う \`ReversiSetting\` の項目名が変わっていない
 - [ ] PC とスマホの幅で対局を最後まで行える
 - [ ] \`index.html\` の \`<head>\` の差分を確認した
 

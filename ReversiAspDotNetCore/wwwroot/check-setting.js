@@ -1,11 +1,9 @@
-// The shared func.js puts the saved theme into a selector, so a damaged value would stop the page
-// before it draws the board. This runs first and repairs the saved settings. It also converts the
-// settings of the page before the shared one, which saved names such as mMode and numbers as text.
+// The page before the shared one saved names such as mMode, and the chosen numbers as text. This runs
+// first and converts those settings. The shared func.js repairs damaged ones itself.
 (function () {
     var key = 'appSetting-aspdotnetcore';
     var saved = localStorage.getItem(key);
     var setting;
-    var theme;
 
     function convert(old) {
         var converted = new ReversiSetting();
@@ -27,21 +25,12 @@
     try {
         setting = JSON.parse(saved);
     } catch (error) {
-        localStorage.removeItem(key);
         return;
     }
     if (setting === null || typeof setting !== 'object' || Object.prototype.toString.call(setting) === '[object Array]') {
-        localStorage.removeItem(key);
         return;
     }
     if (setting.Mode === undefined && setting.mMode !== undefined) {
-        setting = convert(setting);
+        localStorage.setItem(key, JSON.stringify(convert(setting)));
     }
-    theme = setting.Theme;
-    if (typeof theme !== 'string' || !/^[A-Za-z]+$/.test(theme) ||
-        REVERSI_MARKUP.indexOf('id="mTheme"') < 0 ||
-        REVERSI_MARKUP.substring(REVERSI_MARKUP.indexOf('id="mTheme"')).indexOf('value="' + theme + '"') < 0) {
-        setting.Theme = new ReversiSetting().Theme;
-    }
-    localStorage.setItem(key, JSON.stringify(setting));
 }());
