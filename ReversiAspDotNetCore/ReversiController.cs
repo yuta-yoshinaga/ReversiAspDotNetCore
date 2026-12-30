@@ -75,7 +75,7 @@ namespace ReversiAspDotNetCore
                 HttpOnly = true,
                 SameSite = SameSiteMode.Lax,
                 IsEssential = true,
-                Secure = Request.IsHttps || string.Equals(Request.Headers["X-Forwarded-Proto"].ToString(), "https", StringComparison.OrdinalIgnoreCase),
+                Secure = Request.IsHttps,
             };
             var cookie = GameCookie.Encode(savedGame);
             if (cookie == null) Response.Cookies.Delete("reversi-game", cookieOptions);

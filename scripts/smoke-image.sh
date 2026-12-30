@@ -84,6 +84,25 @@ PY
 then
   fail 'move response check failed'
 fi
+
+status=$(curl -sS -o "$tmp/secure-setting" -D "$tmp/secure-headers" -w '%{http_code}' -H 'X-Forwarded-Proto: https' --data-urlencode func=setSetting --data-urlencode "para=$setting" "$url/FrontController") || fail 'secure setting request failed'
+[[ $status == 200 ]] || fail "secure setting returned HTTP $status"
+if ! python3 -I - "$tmp/secure-headers" <<'PY'
+from pathlib import Path
+import sys
+
+lines = [line.strip().lower() for line in Path(sys.argv[1]).read_text(errors="replace").splitlines()]
+for name in (".aspnetcore.session", "reversi-game"):
+    if not any(line.startswith("set-cookie:") and line.split(":", 1)[1].strip().startswith(name + "=") and any(attribute.strip() == "secure" for attribute in line.split(";")) for line in lines):
+        raise SystemExit(f"{name} Set-Cookie is missing secure")
+if "x-content-type-options: nosniff" not in lines:
+    raise SystemExit("X-Content-Type-Options: nosniff is missing")
+if "referrer-policy: same-origin" not in lines:
+    raise SystemExit("Referrer-Policy: same-origin is missing")
+PY
+then
+  fail 'secure response header check failed'
+fi
 # サーバーが停止の合図 (SIGTERM) を受け取れないと、待ち時間の後に強制終了され、終了コードが 137 になる
 docker stop -t 10 "$container" >/dev/null || fail 'docker stop failed'
 code=$(docker inspect -f '{{.State.ExitCode}}' "$container") || fail 'could not determine exit code'
