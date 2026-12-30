@@ -41,6 +41,11 @@ out=$(invoke 'env FOO=bar git commit -m x')
 grep -q '"permissionDecision" *: *"deny"' <<<"$out"
 grep -q 'exit 19' <<<"$out"
 [[ $(wc -l <"$LINT_LOG") == 3 ]]
+# A command that does not fit into one argument of a program is checked too.
+long=$'git commit -m x\n: '$(head -c 300000 /dev/zero | tr '\0' x)
+out=$(printf '%s' "$long" | jq -Rs '{tool_input:{command:.}}' | (cd "$R" && bash .claude/hooks/csharp-build-guard.sh)) || true
+grep -q '"permissionDecision" *: *"deny"' <<<"$out" || { echo 'FAIL: a long command is not checked' >&2; exit 1; }
+[[ $(wc -l <"$LINT_LOG") == 4 ]]
 rm "$R/変更 file.cs"
 : >"$LINT_LOG"
 [[ $(invoke 'git commit -m x') == '{}' ]]
