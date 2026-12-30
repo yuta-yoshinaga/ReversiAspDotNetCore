@@ -29,16 +29,33 @@ cat >"$TMP/bin/curl" <<'CURL'
 #!/usr/bin/env bash
 printf 'curl %s\n' "$*" >>"$TRACE"
 output=''
+headers=''
 url=${!#}
 data=''
 while (($#)); do
-  if [[ $1 == -o ]]; then output=$2; shift 2; elif [[ $1 == --data-urlencode ]]; then data+="$2&"; shift 2; else shift; fi
+  if [[ $1 == -o ]]; then output=$2; shift 2; elif [[ $1 == -D ]]; then headers=$2; shift 2; elif [[ $1 == --data-urlencode ]]; then data+="$2&"; shift 2; else shift; fi
 done
 if [[ $url != */ && $url != */FrontController ]]; then exit 1; fi
 if [[ $url == */ ]]; then
   printf '<title>Reversi</title>' >"$output"
 elif [[ $data == *func=setSetting* ]]; then
-  if [[ ${BAD_RESPONSE:-0} == 1 ]]; then
+  if [[ -n $headers ]]; then
+    {
+      echo 'HTTP/1.1 200 OK'
+      if [[ ${BAD_SECURE:-0} == 0 ]]; then
+        echo 'Set-Cookie: .AspNetCore.Session=fake; path=/; secure'
+        echo 'Set-Cookie: reversi-game=fake; path=/; secure'
+      else
+        echo 'Set-Cookie: .AspNetCore.Session=fake; path=/'
+        echo 'Set-Cookie: reversi-game=fake; path=/'
+      fi
+      if [[ ${BAD_HEADERS:-0} == 0 ]]; then
+        echo 'X-Content-Type-Options: nosniff'
+        echo 'Referrer-Policy: same-origin'
+      fi
+    } >"$headers"
+    printf '{"auth":"[SUCCESS]"}' >"$output"
+  elif [[ ${BAD_RESPONSE:-0} == 1 ]]; then
     printf '{"auth":"[FAIL]"}' >"$output"
   else
     printf '{"auth":"[SUCCESS]"}' >"$output"
@@ -60,6 +77,8 @@ grep -q 'docker exec fake-container id -u' "$TRACE"
 grep -q 'http://127.0.0.1:45678/FrontController' "$TRACE"
 grep -q -- '--data-urlencode para={"mMode": 1, "mPlayer": 1}' "$TRACE"
 grep -q -- '--data-urlencode func=setSetting' "$TRACE"
+grep -q -- '-H X-Forwarded-Proto: https' "$TRACE"
+grep -q -- '-D ' "$TRACE"
 grep -q -- '--data-urlencode func=reversiPlay' "$TRACE"
 rc=0
 PATH="$TMP/bin:$PATH" BAD_RESPONSE=1 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/failure-out" 2>&1 || rc=$?
@@ -81,4 +100,14 @@ PATH="$TMP/bin:$PATH" FAKE_EXIT_CODE=137 bash "$ROOT/scripts/smoke-image.sh" sam
 [[ $rc == 1 ]]
 grep -q 'smoke-image: server did not stop cleanly: exit code 137' "$TMP/stop-out"
 [[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 5 ]]
+rc=0
+PATH="$TMP/bin:$PATH" BAD_SECURE=1 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/secure-failure-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q 'Set-Cookie is missing secure' "$TMP/secure-failure-out"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 6 ]]
+rc=0
+PATH="$TMP/bin:$PATH" BAD_HEADERS=1 bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/header-failure-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q 'X-Content-Type-Options: nosniff is missing' "$TMP/header-failure-out"
+[[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 7 ]]
 echo 'smoke-image: test ok'

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,13 +40,14 @@ namespace ReversiAspDotNetCore
                 options.IdleTimeout = TimeSpan.FromMinutes(30);
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
             });
             services.AddControllers();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
 		////////////////////////////////////////////////////////////////////////////////
-		///	@brief		静的ファイル、セッション、コントローラーの要求処理を構成する
+		///	@brief		保護用ヘッダーと HTTPS 判定を含め、静的ファイル、セッション、コントローラーの要求処理を構成する
 		///	@param[in]	app	HTTP 要求パイプライン
 		///	@param[in]	env	実行環境
 		////////////////////////////////////////////////////////////////////////////////
@@ -55,6 +57,15 @@ namespace ReversiAspDotNetCore
             {
                 app.UseDeveloperExceptionPage();
             }
+            // The production proxy speaks HTTPS with browsers and HTTP with this server.
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                context.Response.Headers["Referrer-Policy"] = "same-origin";
+                if (string.Equals(context.Request.Headers["X-Forwarded-Proto"].ToString(), "https", StringComparison.OrdinalIgnoreCase))
+                    context.Request.Scheme = "https";
+                await next();
+            });
             app.UseDefaultFiles();
             // Revalidate assets so pages always use files from the same version.
             app.UseStaticFiles(new StaticFileOptions
