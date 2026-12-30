@@ -71,7 +71,7 @@ docker run --rm -e PORT=8080 -p 8080:8080 reversiaspdotnetcore
 
 | ブランチ | 反映先 |
 |---|---|
-| `develop` | [開発環境](https://reversiaspdotnetcore-dev.onrender.com/) |
+| `develop` | なし。Pull Request ごとに、CI が本番と同じ手順でイメージを作って動作を確かめます |
 | `master` | [本番環境](https://reversiaspdotnetcore.onrender.com/)。[Release](https://github.com/yuta-yoshinaga/ReversiAspDotNetCore/releases) も作られます |
 
 ## ライセンス
