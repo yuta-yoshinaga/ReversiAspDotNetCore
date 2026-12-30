@@ -4,14 +4,17 @@ set -uo pipefail
 payload=$(cat)
 command=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
 hook_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
-python3 -I - "$command" "$(dirname "${BASH_SOURCE[0]}")/lib/shell_segments.py" "$hook_root" <<'PY'
+# The command comes through a file descriptor, because a long one does not fit into an argument.
+python3 -I - "$(dirname "${BASH_SOURCE[0]}")/lib/shell_segments.py" "$hook_root" 3< <(printf '%s' "$command") <<'PY'
 import importlib.util
 import json
 import os
 import subprocess
 import sys
 
-command, parser_path, hook_root = sys.argv[1:]
+parser_path, hook_root = sys.argv[1:]
+with open(3, encoding="utf-8", errors="replace") as text:
+    command = text.read()
 spec = importlib.util.spec_from_file_location("shell_segments", parser_path)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
