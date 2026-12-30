@@ -61,9 +61,9 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 
 - `develop` is the default branch and the target for pull requests.
 - Pushing to `master` triggers `release-tag.yml`, which creates a version tag and a GitHub Release.
-- `develop` deploys to the dev URL and `master` deploys to the production URL; both URLs are listed in README.md.
-- Both Render services deploy only when a push changes one of their Build Filter paths: `Dockerfile`, `.dockerignore`, or `ReversiAspDotNetCore/**`. When the image build starts to use another file, add its path to both services too. Otherwise a change to that file alone is not deployed, and nothing reports it.
-- Both Render services use `/` as the health check path. `render services update` clears the Build Filter when it is not given, so pass every `--build-filter-path` with each update and compare the service JSON before and after.
+- `master` deploys to the production URL listed in README.md. `develop` is not deployed anywhere: check a change locally with `make run` before a release.
+- The Render service deploys only when a push changes one of its Build Filter paths: `Dockerfile`, `.dockerignore`, or `ReversiAspDotNetCore/**`. When the image build starts to use another file, add its path to the service too. Otherwise a change to that file alone is not deployed, and nothing reports it.
+- The Render service uses `/` as the health check path. `render services update` clears the Build Filter when it is not given, so pass every `--build-filter-path` with each update and compare the service JSON before and after.
 - `develop` and `master` require the five jobs of `ci.yml` and the three CodeQL checks (two `Analyze` jobs and `CodeQL`) to pass; `develop` also requires `Build API Docs`, which does not run for `master`. When a job is renamed, change the required checks in the branch protection too. Administrators can still bypass them; do not do that without an explicit instruction. The weekly shared page pull request comes from `GITHUB_TOKEN`, which may not start CI: close and reopen it to run the checks.
 - The default `GITHUB_TOKEN` permission is read-only. A workflow that writes must declare its own `permissions`.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
