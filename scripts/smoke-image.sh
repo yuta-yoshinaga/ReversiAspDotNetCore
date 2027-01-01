@@ -24,7 +24,8 @@ fail() {
 }
 trap cleanup EXIT
 
-container=$(docker run -d -p 127.0.0.1::10000 -e PORT=10000 "$image") || fail 'docker run failed'
+version=0123456789abcdef0123456789abcdef01234567
+container=$(docker run -d -p 127.0.0.1::10000 -e PORT=10000 -e RENDER_GIT_COMMIT="$version" "$image") || fail 'docker run failed'
 published=$(docker port "$container" 10000/tcp) || fail 'could not find published port'
 port=${published##*:}
 url="http://127.0.0.1:$port"
@@ -38,6 +39,11 @@ for ((attempt = 0; attempt < 30; attempt++)); do
   sleep 1
 done
 [[ $ready == 1 ]] || fail 'server did not return HTTP 200 within 30 seconds'
+curl -fsS -D "$tmp/version-headers" -o "$tmp/version" "$url/version" || fail '/version request failed'
+[[ $(cat "$tmp/version") == "$version" ]] || fail '/version did not receive RENDER_GIT_COMMIT'
+grep -qi '^content-type: text/plain; charset=utf-8' "$tmp/version-headers" || fail '/version content type is not text/plain; charset=utf-8'
+grep -qi '^cache-control: no-store' "$tmp/version-headers" || fail '/version is not no-store'
+! grep -qi '^set-cookie:' "$tmp/version-headers" || fail '/version set a cookie'
 uid=$(docker exec "$container" id -u) || fail 'could not determine container user ID'
 [[ -n $uid ]] || fail 'container user ID is empty'
 [[ $uid != 0 ]] || fail 'container runs as root'
