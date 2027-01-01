@@ -68,6 +68,38 @@ namespace ReversiAspDotNetCore.Tests
             AssertProtected(second);
         }
 
+        [Fact]
+        public async Task VersionReportsTheCommitOrUnknownWithoutCreatingACookie()
+        {
+            var original = Environment.GetEnvironmentVariable("RENDER_GIT_COMMIT");
+            try
+            {
+                using var client = NewClient();
+                Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", "0123456789abcdef0123456789abcdef01234567");
+                using var response = await client.GetAsync("/version");
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                Assert.Equal("0123456789abcdef0123456789abcdef01234567\n", await response.Content.ReadAsStringAsync());
+                Assert.Equal("text/plain; charset=utf-8", response.Content.Headers.ContentType.ToString());
+                Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+                AssertProtected(response);
+                Assert.False(response.Headers.Contains("Set-Cookie"));
+
+                Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", null);
+                using var unset = await client.GetAsync("/version");
+                Assert.Equal("unknown\n", await unset.Content.ReadAsStringAsync());
+                Assert.False(unset.Headers.Contains("Set-Cookie"));
+
+                Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", "");
+                using var missing = await client.GetAsync("/version");
+                Assert.Equal("unknown\n", await missing.Content.ReadAsStringAsync());
+                Assert.False(missing.Headers.Contains("Set-Cookie"));
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", original);
+            }
+        }
+
         [Theory]
         [InlineData("setSetting", Setting, null, HttpStatusCode.OK)]
         [InlineData("setSetting", "{broken", null, HttpStatusCode.BadRequest)]

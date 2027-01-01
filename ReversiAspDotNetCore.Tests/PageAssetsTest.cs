@@ -26,7 +26,8 @@ namespace ReversiAspDotNetCore.Tests
             var page = File.ReadAllText(Path.Combine(root, "index.html"));
             var files = Regex.Matches(page, "(?:src|href)=\"\\./([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
 
-            Assert.Contains("js/jquery-3.8.0.min.js", files);
+            // The shared page chooses the version, so a new one must not need a change here.
+            Assert.Single(files, f => Regex.IsMatch(f, @"^js/jquery-\d+(\.\d+)*\.min\.js$"));
             Assert.All(files, f => Assert.True(File.Exists(Path.Combine(root, f)), "missing " + f));
         }
     }
