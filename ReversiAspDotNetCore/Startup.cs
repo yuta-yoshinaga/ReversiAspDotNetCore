@@ -76,6 +76,13 @@ namespace ReversiAspDotNetCore
             app.UseSession();
             app.UseEndpoints(endpoints =>
             {
+                endpoints.MapGet("/version", async context =>
+                {
+                    var version = Environment.GetEnvironmentVariable("RENDER_GIT_COMMIT");
+                    context.Response.ContentType = "text/plain; charset=utf-8";
+                    context.Response.Headers.CacheControl = "no-store";
+                    await context.Response.WriteAsync(string.IsNullOrEmpty(version) ? "unknown\n" : version + "\n");
+                });
                 endpoints.MapControllers();
             });
         }
