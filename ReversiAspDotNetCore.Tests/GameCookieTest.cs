@@ -239,8 +239,8 @@ namespace ReversiAspDotNetCore.Tests
             var cookies = string.Join("; ", new[] { session, game == null ? null : Name + "=" + game }.Where(c => c != null));
             if (cookies != "") request.Headers.TryAddWithoutValidation("Cookie", cookies);
             if (https) request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
-            using var response = await client.SendAsync(request);
-            var funcs = JObject.Parse(await response.Content.ReadAsStringAsync())["callbacks"]["funcs"];
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+            var funcs = JObject.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))["callbacks"]["funcs"];
             response.Headers.TryGetValues("Set-Cookie", out var set);
             return new Reply
             {

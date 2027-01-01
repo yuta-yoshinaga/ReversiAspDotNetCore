@@ -29,7 +29,7 @@ namespace ReversiAspDotNetCore.Tests
             using var client = NewClient();
             using var request = Command("setSetting", Setting);
             if (protocol != null) request.Headers.Add("X-Forwarded-Proto", protocol);
-            using var response = await client.SendAsync(request);
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             foreach (var name in new[] { ".AspNetCore.Session", "reversi-game" })
@@ -49,7 +49,7 @@ namespace ReversiAspDotNetCore.Tests
         public async Task EveryPageFileHasTheProtectiveHeaders(string path, HttpStatusCode status)
         {
             using var client = NewClient();
-            using var response = await client.GetAsync(path);
+            using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
 
             Assert.Equal(status, response.StatusCode);
             AssertProtected(response);
@@ -59,10 +59,10 @@ namespace ReversiAspDotNetCore.Tests
         public async Task AnUnchangedPageFileHasTheProtectiveHeaders()
         {
             using var client = NewClient();
-            using var first = await client.GetAsync("/js/func.js");
+            using var first = await client.GetAsync("/js/func.js", TestContext.Current.CancellationToken);
             using var again = new HttpRequestMessage(HttpMethod.Get, "/js/func.js");
             again.Headers.IfNoneMatch.Add(first.Headers.ETag);
-            using var second = await client.SendAsync(again);
+            using var second = await client.SendAsync(again, TestContext.Current.CancellationToken);
 
             Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
             AssertProtected(second);
@@ -76,22 +76,22 @@ namespace ReversiAspDotNetCore.Tests
             {
                 using var client = NewClient();
                 Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", "0123456789abcdef0123456789abcdef01234567");
-                using var response = await client.GetAsync("/version");
+                using var response = await client.GetAsync("/version", TestContext.Current.CancellationToken);
                 Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-                Assert.Equal("0123456789abcdef0123456789abcdef01234567\n", await response.Content.ReadAsStringAsync());
+                Assert.Equal("0123456789abcdef0123456789abcdef01234567\n", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
                 Assert.Equal("text/plain; charset=utf-8", response.Content.Headers.ContentType.ToString());
                 Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
                 AssertProtected(response);
                 Assert.False(response.Headers.Contains("Set-Cookie"));
 
                 Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", null);
-                using var unset = await client.GetAsync("/version");
-                Assert.Equal("unknown\n", await unset.Content.ReadAsStringAsync());
+                using var unset = await client.GetAsync("/version", TestContext.Current.CancellationToken);
+                Assert.Equal("unknown\n", await unset.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
                 Assert.False(unset.Headers.Contains("Set-Cookie"));
 
                 Environment.SetEnvironmentVariable("RENDER_GIT_COMMIT", "");
-                using var missing = await client.GetAsync("/version");
-                Assert.Equal("unknown\n", await missing.Content.ReadAsStringAsync());
+                using var missing = await client.GetAsync("/version", TestContext.Current.CancellationToken);
+                Assert.Equal("unknown\n", await missing.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
                 Assert.False(missing.Headers.Contains("Set-Cookie"));
             }
             finally
@@ -110,7 +110,7 @@ namespace ReversiAspDotNetCore.Tests
             using var client = NewClient();
             using var request = Command(func, para);
             if (site != null) request.Headers.Add("Sec-Fetch-Site", site);
-            using var response = await client.SendAsync(request);
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             Assert.Equal(status, response.StatusCode);
             AssertProtected(response);

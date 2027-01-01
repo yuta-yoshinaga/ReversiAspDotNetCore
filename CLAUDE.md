@@ -45,7 +45,7 @@ make hooks-test
 
 ## Testing
 
-Tests use xUnit in `ReversiAspDotNetCore.Tests/`. `scripts/test.sh` fails when no tests run. The coverage gate requires 80% coverage of changed executable lines in each changed in-scope C# file.
+Tests use xUnit v3 in `ReversiAspDotNetCore.Tests/`. `scripts/test.sh` fails when no tests run. The coverage gate requires 80% coverage of changed executable lines in each changed in-scope C# file.
 
 Keep tests deterministic. Do not rely on `Random` used during reset or on CPU move selection. `ReversiConst` is internal to the application, so tests write the expected values directly instead of referencing those constants.
 
@@ -68,7 +68,7 @@ Keep tests deterministic. Do not rely on `Random` used during reset or on CPU mo
 - `develop` and `master` require the five jobs of `ci.yml` and the three CodeQL checks (two `Analyze` jobs and `CodeQL`) to pass; `develop` also requires `Build API Docs`, which does not run for `master`. When a job is renamed, change the required checks in the branch protection too. Administrators can still bypass them; do not do that without an explicit instruction. The weekly shared page pull request comes from `GITHUB_TOKEN`, which may not start CI: close and reopen it to run the checks.
 - The default `GITHUB_TOKEN` permission is read-only. A workflow that writes must declare its own `permissions`.
 - Pushes and pull request merges require an explicit instruction from the user in that session.
-- Renovate (`renovate.json`) opens dependency updates against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, seven days after a release at the earliest (except .NET image digests, which arrive without waiting because their release dates are unavailable), and never merges. Dependabot opens only security fixes. No pull request check tries the "release actions" group. New .NET versions are held because `TargetFramework`, both images in `Dockerfile`, and `scripts/dotnet.sh` must change together; the Dependency Dashboard issue lists them.
+- Renovate (`renovate.json`) opens dependency updates against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, seven days after a release at the earliest (except .NET image digests, which arrive without waiting because their release dates are unavailable), and never merges. Dependabot opens only security fixes. No pull request check tries the "release actions" group. Renovate tracks Doxygen from `DOXYGEN_TAG` in `.github/workflows/api-docs.yml`; update `DOXYGEN_SHA256` there by hand for each Doxygen release. Only .NET versions with long-term support (even numbers) are offered; one pull request changes `TargetFramework`, both images in `Dockerfile`, and `scripts/dotnet.sh`, and the documents are changed by hand.
 
 ## Commit message format
 

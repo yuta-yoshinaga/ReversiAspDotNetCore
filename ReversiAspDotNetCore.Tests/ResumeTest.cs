@@ -47,10 +47,10 @@ namespace ReversiAspDotNetCore.Tests
                     fields["y"] = square.Split(',')[0];
                     fields["x"] = square.Split(',')[1];
                 }
-                using var response = await _client.PostAsync("/FrontController", new FormUrlEncodedContent(fields));
+                using var response = await _client.PostAsync("/FrontController", new FormUrlEncodedContent(fields), TestContext.Current.CancellationToken);
                 Status = response.StatusCode;
                 Events = new List<string>();
-                foreach (var f in JObject.Parse(await response.Content.ReadAsStringAsync())["callbacks"]["funcs"])
+                foreach (var f in JObject.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))["callbacks"]["funcs"])
                 {
                     Events.Add($"{f["func"]} {f["param1"]} {f["param2"]} {f["param3"]}".TrimEnd());
                     if ((string)f["func"] != "DrawSingle") continue;

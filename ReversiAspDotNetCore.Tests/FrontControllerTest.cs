@@ -37,14 +37,14 @@ namespace ReversiAspDotNetCore.Tests
             if (x != null) fields["x"] = x;
             var request = new HttpRequestMessage(HttpMethod.Post, "/FrontController") { Content = new FormUrlEncodedContent(fields) };
             if (header != null) request.Headers.TryAddWithoutValidation(header.Value.Name, header.Value.Value);
-            return player.SendAsync(request);
+            return player.SendAsync(request, TestContext.Current.CancellationToken);
         }
 
         private static async Task<List<string>> Stones(HttpResponseMessage response)
         {
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
-            var reply = JObject.Parse(await response.Content.ReadAsStringAsync());
+            var reply = JObject.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             Assert.Equal("[SUCCESS]", (string)reply["auth"]);
             return reply["callbacks"]["funcs"]
                 .Where(f => (string)f["func"] == "DrawSingle" && (string)f["param3"] != "0")
@@ -54,13 +54,13 @@ namespace ReversiAspDotNetCore.Tests
         private static async Task<bool> Refused(HttpResponseMessage response)
         {
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            return (await response.Content.ReadAsStringAsync()).Contains("そのマスには置けません。");
+            return (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Contains("そのマスには置けません。");
         }
 
         private static async Task AssertNoEvents(HttpStatusCode status, HttpResponseMessage response)
         {
             Assert.Equal(status, response.StatusCode);
-            Assert.True(JToken.DeepEquals(JToken.Parse(NoEvents), JToken.Parse(await response.Content.ReadAsStringAsync())));
+            Assert.True(JToken.DeepEquals(JToken.Parse(NoEvents), JToken.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))));
         }
 
         [Fact]
@@ -196,7 +196,7 @@ namespace ReversiAspDotNetCore.Tests
         {
             using var player = NewPlayer();
 
-            using var response = await player.GetAsync(path);
+            using var response = await player.GetAsync(path, TestContext.Current.CancellationToken);
 
             Assert.Equal(status, response.StatusCode);
         }

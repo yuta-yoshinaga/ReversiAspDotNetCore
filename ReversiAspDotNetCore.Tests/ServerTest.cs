@@ -21,7 +21,7 @@ namespace ReversiAspDotNetCore.Tests
         public IHost Host { get; private set; }
         public Uri Address { get; private set; }
 
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
             while (directory != null && !File.Exists(Path.Combine(directory.FullName, "ReversiAspDotNetCore.sln")))
@@ -33,14 +33,14 @@ namespace ReversiAspDotNetCore.Tests
                 .UseContentRoot(Path.Combine(directory.FullName, "ReversiAspDotNetCore"))
                 .ConfigureWebHost(web => web.UseUrls("http://127.0.0.1:0"))
                 .Build();
-            await Host.StartAsync();
+            await Host.StartAsync(TestContext.Current.CancellationToken);
             var addresses = Host.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>().Addresses;
             Address = new Uri(addresses.Single());
         }
 
-        public async Task DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
-            await Host.StopAsync();
+            await Host.StopAsync(TestContext.Current.CancellationToken);
             Host.Dispose();
         }
     }
@@ -71,13 +71,13 @@ namespace ReversiAspDotNetCore.Tests
         {
             using var client = new HttpClient { BaseAddress = _server.Address };
 
-            using var first = await client.GetAsync(path);
+            using var first = await client.GetAsync(path, TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, first.StatusCode);
             Assert.Equal("no-cache", first.Headers.CacheControl?.ToString());
 
             using var again = new HttpRequestMessage(HttpMethod.Get, path);
             again.Headers.IfNoneMatch.Add(first.Headers.ETag);
-            using var second = await client.SendAsync(again);
+            using var second = await client.SendAsync(again, TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
             Assert.Equal("no-cache", second.Headers.CacheControl?.ToString());
         }

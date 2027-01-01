@@ -295,8 +295,8 @@ namespace ReversiAspDotNetCore.Tests
             {
                 var form = new Dictionary<string, string> { ["func"] = func };
                 for (var i = 0; i < fields.Length; i += 2) form[fields[i]] = fields[i + 1];
-                using var response = await client.PostAsync("/FrontController", new FormUrlEncodedContent(form));
-                var funcs = JObject.Parse(await response.Content.ReadAsStringAsync())["callbacks"]["funcs"];
+                using var response = await client.PostAsync("/FrontController", new FormUrlEncodedContent(form), TestContext.Current.CancellationToken);
+                var funcs = JObject.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))["callbacks"]["funcs"];
                 return (response.StatusCode, string.Join("|", funcs.Where(f => (string)f["func"] == "Moves").Select(f => $"{f["param1"]};{f["param2"]}")));
             }
 
