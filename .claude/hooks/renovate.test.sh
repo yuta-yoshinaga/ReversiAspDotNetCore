@@ -7,14 +7,14 @@ import json, re, subprocess, sys
 from pathlib import Path
 
 # What the custom managers must find: "datasource name" and the files.
-TRACKED = {'github-releases doxygen/doxygen': ['.github/workflows/api-docs.yml'],
+TRACKED = {'custom.doxygen doxygen/doxygen': ['.github/workflows/api-docs.yml'],
  'docker mcr.microsoft.com/dotnet/sdk': ['ReversiAspDotNetCore.Tests/ReversiAspDotNetCore.Tests.csproj',
                                          'ReversiAspDotNetCore/ReversiAspDotNetCore.csproj',
                                          'scripts/dotnet.sh']}
 # Versions that a file may write only once.
-ONCE = ['github-releases doxygen/doxygen']
+ONCE = ['custom.doxygen doxygen/doxygen']
 # (datasource, name, update type, manager) and how its pull request must arrive.
-RULES = {('github-releases', 'doxygen/doxygen', 'minor', 'custom.regex'): {'group': 'doxygen', 'note': 'DOXYGEN_SHA256'},
+RULES = {('custom.doxygen', 'doxygen/doxygen', 'minor', 'custom.regex'): {'group': 'doxygen'},
  ('docker', 'mcr.microsoft.com/dotnet/sdk', 'major', 'custom.regex'): {'group': 'dotnet-sdk',
                                                                        'allowed': (['8.0', '10.0', '12.0', '20.0'], ['9.0', '11.0', '13.0', '21.0'])},
  ('docker', 'mcr.microsoft.com/dotnet/sdk', 'major', 'dockerfile'): {'group': 'dotnet-sdk',
