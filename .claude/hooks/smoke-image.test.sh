@@ -35,6 +35,11 @@ data=''
 while (($#)); do
   if [[ $1 == -o ]]; then output=$2; shift 2; elif [[ $1 == -D ]]; then headers=$2; shift 2; elif [[ $1 == --data-urlencode ]]; then data+="$2&"; shift 2; else shift; fi
 done
+if [[ $url == */version ]]; then
+  printf 'HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\n' >"$headers"
+  echo "${FAKE_VERSION:-0123456789abcdef0123456789abcdef01234567}" >"$output"
+  exit 0
+fi
 if [[ $url != */ && $url != */FrontController ]]; then exit 1; fi
 if [[ $url == */ ]]; then
   printf '<title>Reversi</title>' >"$output"
@@ -71,7 +76,7 @@ chmod +x "$TMP/bin/docker" "$TMP/bin/curl"
 
 PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/out"
 grep -q '^smoke-image: ok$' "$TMP/out"
-grep -q 'docker run -d -p 127.0.0.1::10000 -e PORT=10000 sample-image' "$TRACE"
+grep -q 'docker run -d -p 127.0.0.1::10000 -e PORT=10000 -e RENDER_GIT_COMMIT=0123456789abcdef0123456789abcdef01234567 sample-image' "$TRACE"
 grep -q 'docker exec fake-container id -u' "$TRACE"
 [[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 1 ]]
 grep -q 'http://127.0.0.1:45678/FrontController' "$TRACE"
@@ -110,4 +115,8 @@ PATH="$TMP/bin:$PATH" BAD_HEADERS=1 bash "$ROOT/scripts/smoke-image.sh" sample-i
 [[ $rc == 1 ]]
 grep -q 'X-Content-Type-Options: nosniff is missing' "$TMP/header-failure-out"
 [[ $(grep -c 'docker rm -f fake-container' "$TRACE") == 7 ]]
+rc=0
+PATH="$TMP/bin:$PATH" FAKE_VERSION=unknown bash "$ROOT/scripts/smoke-image.sh" sample-image >"$TMP/version-failure-out" 2>&1 || rc=$?
+[[ $rc == 1 ]]
+grep -q '/version did not receive RENDER_GIT_COMMIT' "$TMP/version-failure-out"
 echo 'smoke-image: test ok'
