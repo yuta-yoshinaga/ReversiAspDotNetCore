@@ -3,6 +3,25 @@
   "extends": ["github>yuta-yoshinaga/repo-standards", "docker:pinDigests", ":semanticCommitTypeAll(chore)"],
   "baseBranchPatterns": ["develop"],
   "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the Doxygen release tag",
+      "managerFilePatterns": ["/^\\.github\\/workflows\\/api-docs\\.yml$/"],
+      "matchStrings": ["DOXYGEN_TAG:\\s*(?<currentValue>Release_\\d+_\\d+_\\d+)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "doxygen/doxygen",
+      "versioningTemplate": "regex:^Release_(?<major>\\d+)_(?<minor>\\d+)_(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the .NET SDK version",
+      "managerFilePatterns": ["/^scripts\\/dotnet\\.sh$/", "/^ReversiAspDotNetCore\\.Tests\\/ReversiAspDotNetCore\\.Tests\\.csproj$/", "/^ReversiAspDotNetCore\\/ReversiAspDotNetCore\\.csproj$/"],
+      "matchStrings": ["sdk_version=(?<currentValue>\\d+\\.\\d+)", "<TargetFramework>net(?<currentValue>\\d+\\.\\d+)</TargetFramework>"],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "mcr.microsoft.com/dotnet/sdk"
+    }
+  ],
   "packageRules": [
     {
       "description": "Small updates arrive as one PR",
@@ -17,11 +36,26 @@
       "groupSlug": "release-actions"
     },
     {
-      "description": "A new .NET version must change TargetFramework, both images and scripts/dotnet.sh together",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["mcr.microsoft.com/dotnet/aspnet", "mcr.microsoft.com/dotnet/sdk"],
-      "matchUpdateTypes": ["major", "minor"],
-      "enabled": false
+      "description": "Use only even .NET SDK majors, which are long-term versions",
+      "matchDepNames": ["mcr.microsoft.com/dotnet/sdk", "mcr.microsoft.com/dotnet/aspnet"],
+      "allowedVersions": "/^(?:[2468]|[1-9][0-9]*[02468])\\.0$/"
+    },
+    {
+      "description": "Every file that names the version changes in one pull request",
+      "matchDepNames": ["mcr.microsoft.com/dotnet/sdk", "mcr.microsoft.com/dotnet/aspnet"],
+      "groupName": ".NET SDK",
+      "groupSlug": "dotnet-sdk",
+      "automerge": false,
+      "minimumReleaseAge": null,
+      "matchUpdateTypes": ["major", "minor"]
+    },
+    {
+      "description": "Update the Doxygen release",
+      "matchDepNames": ["doxygen/doxygen"],
+      "groupName": "Doxygen",
+      "groupSlug": "doxygen",
+      "automerge": false,
+      "prBodyNotes": ["Update DOXYGEN_SHA256 in .github/workflows/api-docs.yml by hand; otherwise Build API Docs fails."]
     },
     {
       "description": "The Microsoft registry gives no release dates, so a digest update would wait forever",

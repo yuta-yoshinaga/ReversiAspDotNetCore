@@ -22,6 +22,12 @@ def require(pattern, source, label):
         raise SystemExit(f"FAIL: cannot read {label}")
     return match.group(1)
 
+sdk_version = require(r"^sdk_version=([0-9]+\.[0-9]+)$", wrapper, "SDK version")
+if "image=${REVERSI_DOTNET_IMAGE:-mcr.microsoft.com/dotnet/sdk:$sdk_version}" not in wrapper:
+    raise SystemExit("FAIL: default SDK image does not use sdk_version")
+if 'grep -Eq "^${sdk_version//./\\\\.}\\\\."' not in wrapper:
+    raise SystemExit("FAIL: host SDK check does not use sdk_version")
+
 versions = [
     require(r"<TargetFramework>net([0-9]+\.[0-9]+)</TargetFramework>", app, "application TargetFramework"),
     require(r"<TargetFramework>net([0-9]+\.[0-9]+)</TargetFramework>", tests, "test TargetFramework"),
@@ -30,8 +36,7 @@ images = re.findall(r"^FROM mcr\.microsoft\.com/dotnet/(?:aspnet|sdk):([0-9]+\.[
 if len(images) != 2:
     raise SystemExit("FAIL: expected both Docker .NET images")
 versions.extend(images)
-versions.append(require(r"image=\$\{REVERSI_DOTNET_IMAGE:-mcr\.microsoft\.com/dotnet/sdk:([0-9]+\.[0-9]+)\}", wrapper, "default SDK image"))
-versions.append(require(r"grep -Eq '\^([0-9]+\\\.[0-9]+)\\\.'", wrapper, "host SDK check").replace(r"\.", "."))
+versions.append(sdk_version)
 if len(set(versions)) != 1:
     raise SystemExit("FAIL: .NET major.minor versions disagree: " + ", ".join(versions))
 PY

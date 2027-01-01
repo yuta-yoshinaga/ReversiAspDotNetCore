@@ -52,8 +52,8 @@ namespace ReversiAspDotNetCore.Tests
                 var fields = new Dictionary<string, string> { ["func"] = func };
                 if (para != null) fields["para"] = para;
                 if (square != null) (fields["y"], fields["x"]) = (square.Split(',')[0], square.Split(',')[1]);
-                using var response = await _client.PostAsync(_command, new FormUrlEncodedContent(fields));
-                var funcs = JObject.Parse(await response.Content.ReadAsStringAsync())["callbacks"]["funcs"];
+                using var response = await _client.PostAsync(_command, new FormUrlEncodedContent(fields), TestContext.Current.CancellationToken);
+                var funcs = JObject.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))["callbacks"]["funcs"];
                 return new Reply
                 {
                     Status = response.StatusCode,
