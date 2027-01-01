@@ -405,5 +405,6 @@ ASALocalRun/
 .localhistory/
 .claude/settings.local.json
 __pycache__/
+reversigo/
 
 Doxygen/html/
