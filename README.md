@@ -82,6 +82,16 @@ PC に入れて遊ぶアプリもあります。
 | `develop` | なし。Pull Request ごとに、CI が本番と同じ手順でイメージを作って動作を確かめます |
 | `master` | [本番環境](https://reversiaspdotnetcore.onrender.com/)。[Release](https://github.com/yuta-yoshinaga/ReversiAspDotNetCore/releases) も作られます |
 
+## コントリビューション
+
+コントリビューション歓迎です！手順は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
+1. Fork する
+2. `develop` からブランチを作る (`git switch -c feat/amazing-feature`)
+3. コミットする (`git commit -m 'feat: add amazing feature'`)
+4. push する (`git push origin feat/amazing-feature`)
+5. `develop` へ Pull Request を送る
+
 ## ライセンス
 
 [MIT](LICENSE)
