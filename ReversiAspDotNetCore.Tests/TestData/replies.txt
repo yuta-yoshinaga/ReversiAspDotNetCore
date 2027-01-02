@@ -1,0 +1,10 @@
+two players: requests=43 sha256=ab4a00df247fe42191c02f4837eca41e540ed5cb8f7b7d4695e3c7472676172a
+player 1 against level 0: requests=27 sha256=7f96cbb144265ee830bc8459c81a0fd662e7c3708aa09d8a4c4dade08b94ad4a
+player 2 against level 0: requests=27 sha256=f0444e56a236e23a976979d583a7dd916adbcbf65684f4d89c506784f388e29b
+player 1 against level 1: requests=27 sha256=b9d34da109726246d68cf0e53e17631a8743433df727bfffdc14e5d0465c2717
+player 2 against level 1: requests=27 sha256=6952d498b490674df84e9d4f9513ea0ab1818c14e446ec5278d0160ac5da8c09
+player 1 against level 2: requests=26 sha256=ff12039861b7413a927f793c9287a5d5a2bdc07084c29076f76224dc7083f1ec
+player 2 against level 2: requests=24 sha256=c74fe30d1a1f2ecc4e07609000cd2ef0303e69c9900f233da16c6c629008d4fe
+player 1 against level 3: requests=26 sha256=5bba07e169c842d6f76fb822be403c1004c89622dc39c567411a252055ffa2c1
+player 2 against level 3: requests=26 sha256=a0347ff0dc5634d62126c03ef0f231605cfef27de15377922916ba18ddccb529
+without a game: requests=31 sha256=536a54210765a55b7580938086d3f6743df7db586be855e4aa3b8fef326c34a1

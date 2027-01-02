@@ -39,6 +39,16 @@ namespace ReversiAspDotNetCore
     public class ReversiController : ControllerBase
     {
         const string SessionKey = "_ReversiPlay";	//!< セッションに対局を保存するキー
+        private readonly Random random;	//!< CPU の手を選ぶ乱数
+
+        ////////////////////////////////////////////////////////////////////////////////
+        ///	@brief		要求ごとに作られる。乱数を登録していなければ、新しいものを使う
+        ///	@param[in]	random	CPU の手を選ぶ乱数 (試験では決まった数列を渡す)
+        ////////////////////////////////////////////////////////////////////////////////
+        public ReversiController(Random random = null)
+        {
+            this.random = random ?? new Random();
+        }
 
         ////////////////////////////////////////////////////////////////////////////////
         ///	@brief		対局の描画通知を、このコントローラーが JSON 化するメソッドに接続する
@@ -170,7 +180,7 @@ namespace ReversiAspDotNetCore
                 SavedGame savedGame = LoadGame();
                 if (func == "resume" && savedGame != default)
                 {
-                    ReversiPlay savedPlay = savedGame.ToPlay();
+                    ReversiPlay savedPlay = savedGame.ToPlay(this.random);
                     if (savedPlay.mGameEndSts == 0
                         && savedPlay.mSetting.mMode == setting.mMode
                         && savedPlay.mSetting.mType == setting.mType
@@ -185,7 +195,7 @@ namespace ReversiAspDotNetCore
                     }
                 }
 
-                ReversiPlay rvPlay = new ReversiPlay();
+                ReversiPlay rvPlay = new ReversiPlay(this.random);
                 rvPlay.mSetting = setting;
                 AttachCallbacks(rvPlay);
                 rvPlay.reset();
@@ -197,7 +207,7 @@ namespace ReversiAspDotNetCore
                 if (func == "reversiPlay" && (!y.HasValue || !x.HasValue)) return EmptyResponse(StatusCodes.Status400BadRequest);
                 SavedGame savedGame = LoadGame();
                 if (savedGame == default) return EmptyResponse(StatusCodes.Status409Conflict);
-                ReversiPlay rvPlay = savedGame.ToPlay();
+                ReversiPlay rvPlay = savedGame.ToPlay(this.random);
                 AttachCallbacks(rvPlay);
                 if (func == "reset") rvPlay.reset();
                 else if (func == "redraw") rvPlay.redraw();

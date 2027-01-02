@@ -47,6 +47,8 @@ make hooks-test
 
 Tests use xUnit v3 in `ReversiAspDotNetCore.Tests/`. `scripts/test.sh` fails when no tests run. The coverage gate requires 80% coverage of changed executable lines in each changed in-scope C# file.
 
+`RepliesTest` plays nine games and the refused commands on the real server with a fixed sequence of numbers, and compares the status, the cookies and the bytes of every reply with `TestData/replies.txt`.
+
 Keep tests deterministic. Do not rely on `Random` used during reset or on CPU move selection. `ReversiConst` is internal to the application, so tests write the expected values directly instead of referencing those constants.
 
 ## Self-review checklist
