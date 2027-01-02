@@ -88,12 +88,12 @@ namespace ReversiAspDotNetCore.Tests
         }
 
         [Theory]
-        [InlineData(Easy, Black, 6, 0, "d2 c2 b3 a2 b1 c1 b2 a1 b5 d1 b4 e2 e1 f1 f2 a3 you-pass e3 you-pass f3 you-pass a5 a4 c5 e4 d5 f4 e5 c6 f5 a6 b6 e6 d6 you-pass f6 プレイヤー1 = 4 プレイヤー2 = 32あなたの負けです。")]
-        [InlineData(Easy, White, 8, 3, "c4 e3 e6 c5 c6 b6 b4 f6 f2 b3 g7 d3 b2 a3 c3 a2 a7 d2 c7 g1 b5 a4 f7 c2 a1 b7 d1 e2 g2 f1 e1 f3 a5 h2 h1 a6 a8 f4 f5 g4 g3 g5 h5 h4 h3 h6 h7 d7 d8 e7 e8 c8 g6 g8 f8 c1 b8 h8 b1 プレイヤー1 = 17 プレイヤー2 = 47あなたの勝ちです。")]
-        [InlineData(Normal, Black, 6, 0, "d2 e4 d5 c6 b5 a4 f5 f3 f4 f6 e6 d6 a6 d1 e5 b4 e2 c5 e3 f1 b3 a3 c2 c1 b1 a1 b2 b6 f2 e1 a2 cpu-pass a5 プレイヤー1 = 10 プレイヤー2 = 26あなたの負けです。")]
-        [InlineData(Normal, White, 6, 5, "c2 b4 a5 a4 e5 a6 f2 f3 d2 f1 c5 d6 f4 c1 b6 f6 a3 c6 e4 d5 b1 a1 b3 d1 e6 f5 e2 b5 e1 b2 a2 プレイヤー1 = 24 プレイヤー2 = 12あなたの負けです。")]
-        [InlineData(Normal, Black, 8, 3, "e3 f3 d6 c6 c5 e6 g3 c3 d3 h3 f7 f6 e7 f8 g5 e8 d2 c1 g2 h1 c7 h4 f5 d7 f2 f1 g1 e1 c8 d8 g4 h5 b3 a3 g8 b6 g6 h6 b2 a1 a7 a6 b7 a8 c2 d1 e2 f4 b1 c4 a2 b4 b5 a5 g7 h8 h7 b8 a4 h2 プレイヤー1 = 25 プレイヤー2 = 39あなたの負けです。")]
-        [InlineData(Normal, White, 8, 1, "d3 c6 f6 d2 g3 f5 c3 f3 g4 h3 g5 h5 f2 f1 b7 a8 e1 d1 e3 b3 h4 h6 e6 e7 g1 h1 f7 f8 g6 c5 h7 h8 e2 g7 e8 d8 c4 d6 b6 a6 c1 b4 b5 a5 c2 g2 h2 b2 a2 a1 g8 a3 c7 c8 a7 d7 a4 b1 b8 プレイヤー1 = 31 プレイヤー2 = 33あなたの勝ちです。")]
+        [InlineData(Easy, Black, 6, 0, "d2 c2 b3 a2 b1 c1 b2 a1 b5 d1 b4 e2 e1 f1 f2 a3 you-pass e3 you-pass f3 you-pass a5 a4 c5 e4 d5 f4 e5 c6 f5 a6 b6 e6 d6 you-pass f6 プレイヤー1 = 4 プレイヤー2 = 32\nあなたの負けです。")]
+        [InlineData(Easy, White, 8, 3, "c4 e3 e6 c5 c6 b6 b4 f6 f2 b3 g7 d3 b2 a3 c3 a2 a7 d2 c7 g1 b5 a4 f7 c2 a1 b7 d1 e2 g2 f1 e1 f3 a5 h2 h1 a6 a8 f4 f5 g4 g3 g5 h5 h4 h3 h6 h7 d7 d8 e7 e8 c8 g6 g8 f8 c1 b8 h8 b1 プレイヤー1 = 17 プレイヤー2 = 47\nあなたの勝ちです。")]
+        [InlineData(Normal, Black, 6, 0, "d2 e4 d5 c6 b5 a4 f5 f3 f4 f6 e6 d6 a6 d1 e5 b4 e2 c5 e3 f1 b3 a3 c2 c1 b1 a1 b2 b6 f2 e1 a2 cpu-pass a5 プレイヤー1 = 10 プレイヤー2 = 26\nあなたの負けです。")]
+        [InlineData(Normal, White, 6, 5, "c2 b4 a5 a4 e5 a6 f2 f3 d2 f1 c5 d6 f4 c1 b6 f6 a3 c6 e4 d5 b1 a1 b3 d1 e6 f5 e2 b5 e1 b2 a2 プレイヤー1 = 24 プレイヤー2 = 12\nあなたの負けです。")]
+        [InlineData(Normal, Black, 8, 3, "e3 f3 d6 c6 c5 e6 g3 c3 d3 h3 f7 f6 e7 f8 g5 e8 d2 c1 g2 h1 c7 h4 f5 d7 f2 f1 g1 e1 c8 d8 g4 h5 b3 a3 g8 b6 g6 h6 b2 a1 a7 a6 b7 a8 c2 d1 e2 f4 b1 c4 a2 b4 b5 a5 g7 h8 h7 b8 a4 h2 プレイヤー1 = 25 プレイヤー2 = 39\nあなたの負けです。")]
+        [InlineData(Normal, White, 8, 1, "d3 c6 f6 d2 g3 f5 c3 f3 g4 h3 g5 h5 f2 f1 b7 a8 e1 d1 e3 b3 h4 h6 e6 e7 g1 h1 f7 f8 g6 c5 h7 h8 e2 g7 e8 d8 c4 d6 b6 a6 c1 b4 b5 a5 c2 g2 h2 b2 a2 a1 g8 a3 c7 c8 a7 d7 a4 b1 b8 プレイヤー1 = 31 プレイヤー2 = 33\nあなたの勝ちです。")]
         public void AWholeGameStaysTheSame(int type, int player, int size, int number, string expected)
         {
             var played = Transcript(type, player, size, number);
@@ -184,7 +184,7 @@ namespace ReversiAspDotNetCore.Tests
 
             Assert.Equal(new[]
             {
-                "GameResult 1 1 1", "ViewMsgDlg ゲーム終了 プレイヤー1 = 19 プレイヤー2 = 17あなたの勝ちです。",
+                "GameResult 1 1 1", "ViewMsgDlg ゲーム終了 プレイヤー1 = 19 プレイヤー2 = 17\nあなたの勝ちです。",
                 "CurColMsg あなたはプレイヤー1です", "CurStsMsg プレイヤー1 = 19 プレイヤー2 = 17", "Wait 0",
             }, animation.Skip(40 + draws.Count).Select(f => string.Join(" ", new[] { f.func, f.param1, f.param2, f.param3 }).Trim()));
         }
