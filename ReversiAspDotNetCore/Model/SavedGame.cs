@@ -32,10 +32,11 @@ namespace ReversiAspDotNetCore
 		}
 
 		/// <summary>保存した設定と着手履歴から対局を復元する</summary>
+		/// <param name="random">CPU の手を選ぶ乱数。なければ新しいものを使う</param>
 		/// <returns>復元した対局</returns>
-		public ReversiPlay ToPlay()
+		public ReversiPlay ToPlay(System.Random random = null)
 		{
-			var play = new ReversiPlay();
+			var play = new ReversiPlay(random ?? new System.Random());
 			play.mSetting = this.setting.Clone();
 			play.mReversi.setMasuCnt(this.setting.mMasuCnt);
 			play.mReversi.restoreHistory(this.moves ?? new int[0]);
