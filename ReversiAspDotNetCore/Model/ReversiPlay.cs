@@ -417,7 +417,7 @@ namespace ReversiAspDotNetCore
 				else if (whi < blk) tmpMsg2 = "プレイヤー1の勝ちです。";
 				else tmpMsg2 = "プレイヤー2の勝ちです。";
 			}
-			msgStr = tmpMsg1 + tmpMsg2;
+			msgStr = tmpMsg1 + "\n" + tmpMsg2;
 			int winner = whi == blk ? 0 : (whi < blk ? 1 : 2);
 			int player = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mPlayer : 0;
 			int level = this.mSetting.mMode == ReversiConst.DEF_MODE_ONE && this.mUndone == 0 ? this.mSetting.mType : 0;
